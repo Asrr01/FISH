@@ -1,34 +1,35 @@
-# 🐟 FISH — Fault and Inventory System Hub
+# FISH — Fault and Inventory System Hub
 
 > NFC-Integrated Fault Reporting & AI Servicing Management System  
-> **TheNet.Com (TNC) Cyber Cafe, Tomas Morato**
+
 
 ---
 
-## 📋 Project Info
+## Project Info
 
 | Detail | Info |
 |--------|------|
 | **Subject** | Systems Integration & Architecture (Capstone) |
 | **School** | Polytechnic University of the Philippines |
 | **Course** | DIT 3-1, Group 5 |
-| **Semester** | A.Y. 2026–2027 |
 
-### 👥 Team Members & Roles
+### Team Members & Roles
 
 | Name | Role |
 |------|------|
-| Joshua Dale B. Jemino | Backend & Database Lead |
-| Eusebio *(surname)* | Frontend Developer |
-| *(add other members)* | *(role)* |
+| Zack Enzo Rafael | Project Manager & QA |
+| Joshua Dale B. Jemino | Backend & Database |
+| Ceejay Eusebio | Frontend Developer |
+| Jessica Limbo | UI/UX & Business Analyst |
+| Karl Eizel Arcibal | UI/UX & System Analyst |
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | Laravel 11 + Livewire 3 |
+| Framework | Laravel 13 + Livewire 3 |
 | Styling | Tailwind CSS |
 | Admin Panel | Filament PHP 3 |
 | Database | PostgreSQL 17 via Supabase |
@@ -38,7 +39,7 @@
 
 ---
 
-## ⚙️ Local Setup (First Time Only)
+## Local Setup (First Time Only)
 
 ### Prerequisites — Install These First
 
@@ -78,7 +79,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Then open the `.env` file and fill in the database credentials — **ask Joshua for the values**:
+Then open the `.env` file and fill in the database credentials — **ask dev lead for the values**:
 
 ```ini
 DB_CONNECTION=pgsql
@@ -109,7 +110,7 @@ npm install
 
 ---
 
-## 🚀 Running the App
+## Running the App
 
 You need **two** Git Bash windows open at the same time:
 
@@ -125,7 +126,7 @@ Open your browser and go to: **http://127.0.0.1:8000**
 
 ---
 
-## 🌿 Git Branching Workflow
+## Git Branching Workflow
 
 > ⚠️ **The `main` branch is protected.** You cannot push to it directly. All changes go through Pull Requests.
 
@@ -134,9 +135,9 @@ Open your browser and go to: **http://127.0.0.1:8000**
 ```
 main  ← stable, demo-ready code only (protected)
 └── dev  ← shared working branch (everyone merges here)
-      ├── feat/joshua-filament-panel
+      ├── feat/jemino-filament-panel
       ├── feat/eusebio-login-ui
-      └── feat/joshua-gemini-service
+      └── feat/jemino-gemini-service
 ```
 
 ---
@@ -151,9 +152,9 @@ git pull origin dev
 # 2. Create your own branch
 git checkout -b feat/your-name-feature-name
 # Examples:
-#   feat/joshua-migrations
+#   feat/jemino-migrations
 #   feat/eusebio-dashboard-ui
-#   fix/joshua-ticket-bug
+#   fix/jemino-ticket-bug
 ```
 
 ---
@@ -183,7 +184,7 @@ git push -u origin feat/your-name-feature-name
 3. Set the **base branch** to `dev` ← important!
 4. Write a short description of what you changed
 5. Click **Create pull request**
-6. Tag **Joshua** to review
+6. Tag the **dev lead** to review
 
 ---
 
@@ -220,7 +221,7 @@ db: add priority index to tickets table
 
 ---
 
-## 📁 Project Structure (Key Folders)
+## Project Structure (Key Folders)
 
 ```
 FISH/
@@ -243,7 +244,7 @@ FISH/
 
 ---
 
-## 🗄️ Database Schema
+## Database Schema
 
 | Table | Description |
 |-------|-------------|
@@ -257,4 +258,4 @@ All tables use **UUID primary keys** and **PostgreSQL-native timestamps with tim
 
 ---
 
-*Last updated: November 2026 — Joshua Dale B. Jemino*
+*Last updated: November 2026 — Jemino*
