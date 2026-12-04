@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
 
 /**
  * FISH User Model — Technicians & Admins
@@ -24,7 +27,7 @@ use Illuminate\Notifications\Notifiable;
  * @property-read \Illuminate\Database\Eloquent\Collection<Ticket>         $tickets
  * @property-read \Illuminate\Database\Eloquent\Collection<MaintenanceLog> $maintenanceLogs
  */
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, HasName
 {
     use HasFactory, HasUuids, Notifiable;
 
@@ -103,5 +106,21 @@ class User extends Authenticatable
     public function isTechnician(): bool
     {
         return $this->role === 'technician';
+    }
+
+    /**
+     * Allow only admins and technicians into the Filament panel.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return in_array($this->role, ['admin', 'technician']);
+    }
+
+    /**
+     * Tell Filament to display `full_name` instead of `name`.
+     */
+    public function getFilamentName(): string
+    {
+        return $this->full_name;
     }
 }
