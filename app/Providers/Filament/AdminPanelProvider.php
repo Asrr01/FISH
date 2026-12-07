@@ -28,8 +28,14 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandName('FISH')
+            ->brandlogo(asset('images/fish-logo.png'))
+            ->font('Lexend')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#437F97'),
+            ])
+            ->navigationGroups([
+                'Tickets', 'Assets', 'Maintenance Logs'
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
