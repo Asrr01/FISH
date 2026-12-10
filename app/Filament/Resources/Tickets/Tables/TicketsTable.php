@@ -22,52 +22,71 @@ class TicketsTable
     {
         return $table
             ->columns([
+                TextColumn::make('priority')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => match ($state) {
+                        'critical' => 'Urgent',
+                        'high'     => 'High',
+                        default    => 'Normal',
+                    })
+                    ->icon(fn (string $state) => match ($state) {
+                        'critical' => 'heroicon-m-exclamation-circle',
+                        'high'     => 'heroicon-m-exclamation-triangle',
+                        default    => 'heroicon-m-information-circle',
+                    })
+                    ->color(fn (string $state) => match ($state) {
+                        'critical' => 'danger',
+                        'high'     => 'warning',
+                        default    => 'info',
+                    })
+                    ->sortable(),
                 TextColumn::make('tracking_code')
                     ->label('Ticket')
+                    ->weight('semibold')
                     ->searchable()
                     ->sortable()
                     ->copyable(),
                 TextColumn::make('device.asset_tag')
-                    ->label('Device')
+                    ->label('PC & Location')
+                    ->description(fn (Ticket $record) => $record->device?->location)
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('device.location')
-                    ->label('Location')
+                TextColumn::make('category')
+                    ->label('Category')
+                    ->placeholder('Hardware Fault')
+                    ->searchable()
                     ->toggleable(),
-                TextColumn::make('priority')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state) => ucfirst($state))
-                    ->color(fn (string $state) => match ($state) {
-                        'low'      => 'gray',
-                        'medium'   => 'info',
-                        'high'     => 'warning',
-                        'critical' => 'danger',
-                    })
-                    ->sortable(),
                 TextColumn::make('status')
                     ->badge()
                     ->formatStateUsing(fn (string $state) => str($state)->replace('_', ' ')->title())
+                    ->icon(fn (string $state) => match ($state) {
+                        'claimed'      => 'heroicon-m-identification',
+                        'under_repair' => 'heroicon-m-wrench',
+                        'resolved'     => 'heroicon-m-check-circle',
+                        default        => null,
+                    })
                     ->color(fn (string $state) => match ($state) {
-                        'open'         => 'danger',
-                        'claimed'      => 'warning',
-                        'under_repair' => 'primary',
+                        'open'         => 'gray',
+                        'claimed'      => 'info',
+                        'under_repair' => 'info',
                         'resolved'     => 'success',
                         'cancelled'    => 'gray',
                     })
                     ->sortable(),
-                TextColumn::make('Technician.full_name')
+                TextColumn::make('technician.full_name')
                     ->label('Technician')
-                    ->placeholder('Unclaimed'),
+                    ->placeholder('Unclaimed')
+                    ->toggleable(),
                 TextColumn::make('ai_summary')
-                    ->label('AI summary')
+                    ->label('AI Summary')
                     ->limit(50)
                     ->tooltip(fn (Ticket $record) => $record->ai_summary)
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
                 TextColumn::make('reported_by_name')
                     ->label('Reported by')
                     ->searchable()
                     ->placeholder('Anonymous')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('reported_by_contact')
                     ->label('Contact')
                     ->searchable()
