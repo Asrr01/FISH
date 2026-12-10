@@ -2,12 +2,13 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\TrackLastSeen;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -29,48 +30,47 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
 
             // ---- Brand (Figma: "F.I.S.H. Fault and Inventory System Hub") -------------------
             ->brandName('F.I.S.H.')
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('2.75rem')
-            ->favicon(asset('images/fish-logo.png'))
+            ->favicon(asset('public/fish-logo.png'))--
 
             // ---- Look & feel -----------------------------------------------------------------
             ->darkMode(false)                       // Figma is light-only
             ->font('Inter')                         // body text; Lexend is loaded below for headings
             ->colors([
-                // Replace with the exact hex values from Figma Dev Mode if they differ.
+                // Figma: default #437F97, hover #2C5A6C, active nav #639BB6
                 'primary' => [
-                    50  => '#EEF6F9',
-                    100 => '#D9EBF2',
-                    200 => '#B5D6E4',
-                    300 => '#86BAD0',
-                    400 => '#5A9AB5',
-                    500 => '#437F97',
-                    600 => '#2E6A84',   // buttons, links, active states
-                    700 => '#265670',
-                    800 => '#1F455A',
-                    900 => '#193746',
-                    950 => '#0F222C',
-],
-                // Cool blue-grey neutrals so page background, borders and text match the design.
+                    50  => '#EAF4F9',
+                    100 => '#D5E8F0',
+                    200 => '#B3D3E2',
+                    300 => '#8DBBD1',
+                    400 => '#639BB6',   // Figma active nav item
+                    500 => '#538DA6',
+                    600 => '#437F97',   // Figma default: sidebar, buttons
+                    700 => '#2C5A6C',   // Figma hover
+                    800 => '#234858',
+                    900 => '#1B3946',
+                    950 => '#10222B',
+                ],
+                // Cool blue-grey neutrals: 50 = Figma page background
                 'gray' => [
-                    50  => '#EAF3F9',   // page background
-                    100 => '#DCEAF3',
-                    200 => '#C8DDEA',
-                    300 => '#A9C6D8',
-                    400 => '#7F9DB2',
-                    500 => '#5C7689',
-                    600 => '#465E70',
-                    700 => '#33495A',
-                    800 => '#1F3547',
-                    900 => '#12283B',   // headings / ink
-                    950 => '#0B1B2A',
+                    50  => '#EAF4F9', // Figma page background
+                    100 => '#DDEBF3', // Figma card background
+                    200 => '#D7EBF4', // Figma card background hover
+                    300 => '#A9C6D8', // Figma card border
+                    400 => '#7F9DB2', // Figma card border hover
+                    500 => '#5B6B78', // Figma card text
+                    600 => '#465E70', // Figma card text hover
+                    700 => '#33495A', // Figma sidebar text
+                    800 => '#1F3547', // Figma sidebar text hover
+                    900 => '#12263A', // headings / ink
+                    950 => '#0B1B2A', // headings / ink hover
                 ],
                 // danger / warning / success / info keep Filament's red / amber / green / blue
-                // which is what the Urgent / High / Resolved / Normal chips use.
             ])
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->sidebarWidth('15rem')                 // Figma sidebar is 240px
