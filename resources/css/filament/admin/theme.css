@@ -1,0 +1,202 @@
+/*
+ * F.I.S.H. technician dashboard theme (Filament 5 / Tailwind 4).
+ *
+ * Generate the file first with:  php artisan make:filament-theme admin
+ * then keep the @import / @source header lines the command wrote and paste the rest.
+ * Class names (fi-*) are Filament's; if one does not take effect, inspect the element
+ * in the browser and adjust the selector.
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+@theme {
+  --color-sidebar: #437F97;   --color-nav-active: #639BB6;
+  --color-page: #EAF4F9;      --color-line: #D7EBF4;
+  --color-ink: #12263A;       --color-muted: #5B6B78;
+  --color-primary: #437F97;   --color-primary-hover: #2C5A6C;
+  --color-teal-dark: #2F6A82; --color-danger: #AC0000;
+  --color-danger-bg: #FBE9E7; --color-error: #B3261E;
+  --color-warn: #B45309;      --color-warn-bg: #FDF1E0;
+  --color-ok: #1A7C4A;        --color-ok-bg: #E3F4EA;
+  --color-info-bg: #E3EDFA;
+  --font-heading: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+    /* Figma values */
+    --fish-teal: #437F97;           /* sidebar, default buttons */
+    --fish-teal-active: #639BB6;    /* active nav item */
+    --fish-teal-hover: #2C5A6C;     /* button hover */
+    --fish-bg: #EAF4F9;             /* page background */
+    --fish-danger-icon: #AC0000;    /* Urgent stat icon */
+    --fish-success-icon: #1A7C4A;   /* Closed / resolved stat icon */
+    /* Still estimated - replace after checking Dev Mode
+    Confirmed Figma values (from Section A) */
+    --fish-ink: #12263A;
+    --fish-muted: #5B6B78;
+    --fish-surface: #FFFFFF;
+    --fish-surface-soft: #F2F8FB;
+    --fish-border: #D7EBF4;
+    --fish-input-bg: #EAF4F9;
+    --fish-radius-card: 0.75rem;      /* 12px */
+    --fish-radius-control: 0.75rem;   /* 12px (login/logout use 10px) */
+    --fish-shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --fish-font-heading: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Page ---------------------------------------------------------------------- */
+.fi-body { background-color: var(--fish-bg); color: var(--fish-ink); }
+
+/* ---------- Headings (Lexend) --------------------------------------------------------- */
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-simple-header-heading,
+.fi-modal-heading {
+    font-family: var(--fish-font-heading);
+    font-weight: 700;
+    color: var(--fish-ink);
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Topbar (white, search + user on the right) -------------------------------- */
+.fi-topbar {
+    background-color: var(--fish-surface);
+    box-shadow: none;
+    border-bottom: 1px solid var(--fish-border);
+}
+
+/* ---------- Sidebar (solid teal) ------------------------------------------------------ */
+.fi-sidebar {
+    background-color: var(--fish-teal);
+    border-inline-end: 0;
+    box-shadow: none;
+}
+.fi-sidebar-nav { padding-block: 1rem; }
+.fi-sidebar-item-btn {
+    border-radius: 0.75rem;
+    padding-block: 0.625rem;
+}
+.fi-sidebar-item-label,
+.fi-sidebar-item-icon { color: #fff; font-weight: 600; }
+.fi-sidebar-item-btn:hover { background-color: var(--fish-teal-active); }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item-btn.fi-active { background-color: var(--fish-teal-active); }
+/* small "Admin" badge next to Devices */
+.fi-sidebar .fi-badge { background-color: #DCEBF3; color: var(--fish-ink); box-shadow: none; }
+
+/* ---------- Cards / sections ---------------------------------------------------------- */
+.fi-section {
+    background-color: var(--fish-surface);
+    border: 1px solid var(--fish-border);
+    border-radius: var(--fish-radius-card);
+    box-shadow: var(--fish-shadow-card);
+}
+.fi-wi-stats-overview-stat {
+    background-color: var(--fish-surface);
+    border: 1px solid var(--fish-teal);
+    border-radius: var(--fish-radius-card);
+    box-shadow: var(--fish-shadow-card);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.fi-wi-stats-overview-stat:hover {
+    background-color: var(--fish-teal);
+}
+.fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-label,
+.fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-value,
+.fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-icon {
+    color: #FFFFFF;
+}
+.fi-wi-stats-overview-stat-label { color: var(--fish-muted); font-size: 0.875rem; }
+.fi-wi-stats-overview-stat-value {
+    font-family: var(--fish-font-heading);
+    font-weight: 700;
+    font-size: 2rem;
+    color: var(--fish-ink);
+}
+
+/* ---------- Tables -------------------------------------------------------------------- */
+.fi-ta-ctn {
+    background-color: var(--fish-surface);
+    border: 1px solid var(--fish-border);
+    border-radius: var(--fish-radius-card);
+    box-shadow: var(--fish-shadow-card);
+    overflow: hidden;
+}
+.fi-ta-table > thead > tr { background-color: var(--fish-surface-soft); }
+.fi-ta-header-cell {
+    color: var(--fish-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.fi-ta-row { border-color: var(--fish-border); }
+
+/* ---------- Chips (priority / status / stock badges) ---------------------------------- */
+.fi-badge {
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+/* ---------- Buttons & inputs ---------------------------------------------------------- */
+.fi-btn { border-radius: var(--fish-radius-control); font-weight: 600; }
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-btn-color-gray) { background-color: var(--fish-teal); }
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-btn-color-gray):hover { background-color: var(--fish-teal-hover); }
+.fi-input-wrp { background-color: var(--fish-input-bg); border-radius: var(--fish-radius-control); }
+
+/* ---------- Filter tabs rendered as pills (All / Urgent / High / Normal) -------------- */
+.fi-tabs {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    gap: 0.5rem;
+}
+.fi-tabs-item {
+    background-color: var(--fish-surface);
+    border: 1px solid var(--fish-border);
+    border-radius: 9999px;
+    padding: 0.375rem 1rem;
+}
+.fi-tabs-item.fi-active { background-color: var(--fish-teal); border-color: var(--fish-teal); }
+.fi-tabs-item.fi-active .fi-tabs-item-label { color: #fff; }
+
+/* ---------- Brand block (topbar, left) ------------------------------------------------- */
+.fish-brand { display: flex; align-items: center; gap: 0.625rem; height: 100%; }
+.fish-brand__mark { height: 2.5rem; width: auto; border-radius: 0.5rem; }
+.fish-brand__text { display: flex; flex-direction: column; line-height: 1.1; }
+.fish-brand__name { font-family: var(--fish-font-heading); font-weight: 700; font-size: 1rem; color: var(--fish-ink); }
+.fish-brand__tagline { font-size: 0.6875rem; color: var(--fish-muted); }
+
+/* ---------- "John Doe, Technician" next to the avatar --------------------------------- */
+.fish-user-label { display: none; font-size: 0.875rem; font-weight: 600; color: var(--fish-ink); margin-inline-end: 0.5rem; }
+.fish-user-label__role { font-weight: 500; }
+@media (min-width: 768px) { .fish-user-label { display: block; } }
+
+
+/* ---------- Dashboard stat card (custom widget): white, turns teal on hover ------------- */
+.fish-stat {
+    --stat-icon: var(--fish-teal);
+    display: block;
+    background: var(--fish-surface);
+    color: #000;
+    border: 1px solid var(--fish-border);
+    border-radius: var(--fish-radius-card);
+    box-shadow: var(--fish-shadow-card);
+    padding: 1.0625rem;
+    transition: background-color .15s ease, color .15s ease;
+}
+.fish-stat__label { font-size: 0.875rem; color: inherit; }
+.fish-stat__value { font-family: var(--fish-font-heading); font-weight: 700; font-size: 2rem; color: inherit; }
+.fish-stat__icon  { color: var(--stat-icon); }
+.fish-stat--urgent  { --stat-icon: var(--fish-danger-icon); }
+.fish-stat--closed  { --stat-icon: var(--fish-success-icon); }
+.fish-stat:hover { background: var(--fish-teal); color: #fff; }
+.fish-stat:hover .fish-stat__icon { color: #fff; }
+
+/* Filament's built-in stats widget gets the same hover */
+.fi-wi-stats-overview-stat:hover { background-color: var(--fish-teal); }
+.fi-wi-stats-overview-stat:hover * { color: #fff; }
