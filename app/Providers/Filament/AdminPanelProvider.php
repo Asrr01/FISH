@@ -36,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('F.I.S.H.')
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('2.75rem')
-            ->favicon(asset('public/fish-logo.png'))--
+            ->favicon(asset('public/fish-logo.png'))
 
             // ---- Look & feel -----------------------------------------------------------------
             ->darkMode(false)                       // Figma is light-only
