@@ -18,23 +18,51 @@ class DevicesTable
     {
         return $table
             ->columns([
-                TextColumn::make('id')
-                    ->label('ID'),
-                TextColumn::make('nfc_tag_uid')
-                    ->searchable(),
                 TextColumn::make('asset_tag')
-                    ->searchable(),
+                    ->label('Asset tag')
+                    ->weight('semibold')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('device_type')
-                    ->searchable(),
+                    ->label('Type')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('location')
+                    ->label('Location')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('nfc_tag_uid')
+                    ->label('NFC tag')
+                    ->fontFamily('mono')
+                    ->copyable()
                     ->searchable(),
                 TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => match ($state) {
+                        'operational'       => 'Operational',
+                        'under_maintenance' => 'Under Repair',
+                        'decommissioned'    => 'Decommissioned',
+                        default             => ucfirst($state),
+                    })
+                    ->icon(fn (string $state) => match ($state) {
+                        'operational'       => 'heroicon-m-check-circle',
+                        'under_maintenance' => 'heroicon-m-wrench',
+                        'decommissioned'    => 'heroicon-m-exclamation-circle',
+                        default             => null,
+                    })
+                    ->color(fn (string $state) => match ($state) {
+                        'operational'       => 'success',
+                        'under_maintenance' => 'warning',
+                        'decommissioned'    => 'danger',
+                        default             => 'gray',
+                    })
+                    ->sortable(),
                 TextColumn::make('updated_at')
+                    ->label('Last updated')
+                    ->since()
+                    ->sortable(),
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
