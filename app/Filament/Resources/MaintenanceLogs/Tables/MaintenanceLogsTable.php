@@ -15,19 +15,49 @@ class MaintenanceLogsTable
     {
         return $table
             ->columns([
-                TextColumn::make('id')
-                    ->label('ID'),
-                TextColumn::make('device.id')
+                TextColumn::make('log_number')
+                    ->label('Log no.')
+                    ->weight('semibold')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('device.asset_tag')
+                    ->label('PC')
+                    ->description(fn ($record) => $record->device?->location)
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('ticket.tracking_code')
+                    ->label('Ticket')
+                    ->placeholder('Proactive')
                     ->searchable(),
-                TextColumn::make('technician.id')
-                    ->searchable(),
-                TextColumn::make('ticket.id')
-                    ->searchable(),
+                TextColumn::make('technician.full_name')
+                    ->label('Performed by')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('parts_replaced')
+                    ->label('Parts replaced')
+                    ->placeholder('None')
+                    ->limit(35),
                 TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Date')
+                    ->date('M d, Y')
+                    ->sortable(),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => ucfirst($state))
+                    ->icon(fn (string $state) => match ($state) {
+                        'draft'  => 'heroicon-m-pencil-square',
+                        'closed' => 'heroicon-m-lock-closed',
+                        default  => null,
+                    })
+                    ->color(fn (string $state) => match ($state) {
+                        'draft'  => 'warning',
+                        'closed' => 'success',
+                        default  => 'gray',
+                    })
+                    ->sortable(),
             ])
+            ->defaultSort('created_at', 'desc')
             ->filters([
                 //
             ])
