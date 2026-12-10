@@ -2,27 +2,32 @@
 
 namespace App\Models;
 
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Models\Contracts\HasName;
-use Filament\Panel;
 
 /**
  * FISH User Model — Technicians & Admins
  *
  * @property string      $id
  * @property string      $full_name
+ * @property string      $username
  * @property string      $email
  * @property string      $password
  * @property string      $role          'admin' | 'technician'
  * @property string|null $contact_number
  * @property string|null $remember_token
+ * @property \Illuminate\Support\Carbon|null $last_seen_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read string $initials          "JD" for "John Doe"
  *
  * @property-read \Illuminate\Database\Eloquent\Collection<Ticket>         $tickets
  * @property-read \Illuminate\Database\Eloquent\Collection<MaintenanceLog> $maintenanceLogs
@@ -31,40 +36,34 @@ class User extends Authenticatable implements FilamentUser, HasName
 {
     use HasFactory, HasUuids, Notifiable;
 
-    /**
-     * UUID primary key — not auto-incrementing.
-     */
+    /** A user counts as "online" if seen within this many minutes. */
+    public const ONLINE_WINDOW_MINUTES = 5;
+
     public $incrementing = false;
     protected $keyType = 'string';
 
-    /**
-     * Mass-assignable fields.
-     */
     protected $fillable = [
         'full_name',
+        'username',
         'email',
         'password',
         'role',
         'contact_number',
+        'last_seen_at',
     ];
 
-    /**
-     * Hidden from JSON serialization (API responses).
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Attribute type casting.
-     */
     protected function casts(): array
     {
         return [
-            'password'   => 'hashed',
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
+            'password'     => 'hashed',
+            'last_seen_at' => 'datetime',
+            'created_at'   => 'datetime',
+            'updated_at'   => 'datetime',
         ];
     }
 
@@ -72,53 +71,68 @@ class User extends Authenticatable implements FilamentUser, HasName
     // Relationships
     // -------------------------------------------------------------------------
 
-    /**
-     * Tickets assigned to this technician.
-     */
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class, 'assigned_technician_id');
     }
 
-    /**
-     * Maintenance logs signed off by this technician.
-     */
     public function maintenanceLogs(): HasMany
     {
         return $this->hasMany(MaintenanceLog::class, 'technician_id');
     }
 
     // -------------------------------------------------------------------------
-    // Helpers
+    // Scopes & accessors
     // -------------------------------------------------------------------------
 
     /**
-     * Check if this user is an admin.
+     * Technicians seen recently. For the "2 tickets" line use:
+     * User::online()->withCount(['tickets as active_tickets_count' => fn ($q) => $q->whereIn('status', ['claimed', 'under_repair'])])
      */
+    public function scopeOnline(Builder $query): Builder
+    {
+        return $query->where('last_seen_at', '>=', now()->subMinutes(self::ONLINE_WINDOW_MINUTES));
+    }
+
+    public function scopeTechnicians(Builder $query): Builder
+    {
+        return $query->where('role', 'technician');
+    }
+
+    protected function initials(): Attribute
+    {
+        return Attribute::get(fn () => collect(preg_split('/\s+/', trim($this->full_name)))
+            ->filter()
+            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->take(2)
+            ->implode(''));
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
     }
 
-    /**
-     * Check if this user is a technician.
-     */
     public function isTechnician(): bool
     {
         return $this->role === 'technician';
     }
 
-    /**
-     * Allow only admins and technicians into the Filament panel.
-     */
+    public function isOnline(): bool
+    {
+        return $this->last_seen_at !== null
+            && $this->last_seen_at->gte(now()->subMinutes(self::ONLINE_WINDOW_MINUTES));
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return in_array($this->role, ['admin', 'technician']);
     }
 
-    /**
-     * Tell Filament to display `full_name` instead of `name`.
-     */
     public function getFilamentName(): string
     {
         return $this->full_name;
