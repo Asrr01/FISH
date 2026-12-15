@@ -84,7 +84,27 @@ class Dashboard extends BaseDashboard
             'closedWeekly'      => $closedWeekly,
             'myTickets'         => $myTickets,
             'onlineTechnicians' => $onlineTechnicians,
-            'ticketsUrl'        => TicketResource::getUrl('index'),
-        ];
+            'urgentUrl' => TicketResource::getUrl('index', [
+                'filters' => [
+                    'priority' => ['values' => ['high', 'critical']],
+                    'status'   => ['values' => ['open', 'claimed', 'under_repair']],
+                ],
+            ]),
+            'currentUrl' => TicketResource::getUrl('index', [
+                'filters' => [
+                    'status' => ['values' => ['open', 'claimed', 'under_repair']],
+                ],
+            ]),
+            'availableUrl' => TicketResource::getUrl('index', [
+                'filters' => [
+                    'status'    => ['values' => ['open']],
+                    'unclaimed' => ['value' => 1],
+                ],
+            ]),
+            'closedUrl' => TicketResource::getUrl('index', [
+                'filters' => [
+                    'status' => ['values' => ['resolved']],
+                ],
+            ]),        ];
     }
 }
