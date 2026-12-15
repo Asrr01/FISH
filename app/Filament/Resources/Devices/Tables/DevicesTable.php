@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Devices\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -36,6 +35,19 @@ class DevicesTable
                     ->fontFamily('mono')
                     ->copyable()
                     ->searchable(),
+                TextColumn::make('nfc_status')
+                    ->label('NFC State')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => match ($state) {
+                        'locked'  => 'Locked',
+                        'written' => 'Written',
+                        default   => 'Unwritten',
+                    })
+                    ->color(fn (string $state) => match ($state) {
+                        'locked'  => 'success',
+                        'written' => 'info',
+                        default   => 'gray',
+                    }),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -81,7 +93,6 @@ class DevicesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),
                 ]),
             ]);

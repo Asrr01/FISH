@@ -11,22 +11,34 @@ class MaintenanceLogInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('id')
-                    ->label('ID'),
-                TextEntry::make('device.id')
-                    ->label('Device'),
-                TextEntry::make('technician.id')
+                TextEntry::make('log_number')
+                    ->label('Log Number')
+                    ->weight('bold'),
+                TextEntry::make('status')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => ucfirst($state))
+                    ->color(fn (string $state) => $state === 'closed' ? 'success' : 'warning'),
+                TextEntry::make('device.asset_tag')
+                    ->label('Workstation'),
+                TextEntry::make('technician.full_name')
                     ->label('Technician'),
-                TextEntry::make('ticket.id')
+                TextEntry::make('ticket.tracking_code')
                     ->label('Ticket')
-                    ->placeholder('-'),
+                    ->placeholder('Proactive Maintenance'),
+                TextEntry::make('closed_at')
+                    ->label('Closed At')
+                    ->dateTime()
+                    ->placeholder('Still in Draft'),
                 TextEntry::make('action_taken')
+                    ->placeholder('Not recorded yet')
                     ->columnSpanFull(),
-                TextEntry::make('parts_replaced')
+                TextEntry::make('resolution_notes')
                     ->placeholder('-')
                     ->columnSpanFull(),
-                TextEntry::make('created_at')
-                    ->dateTime(),
+                TextEntry::make('parts_replaced')
+                    ->label('Parts Replaced Snapshot')
+                    ->placeholder('None')
+                    ->columnSpanFull(),
             ]);
     }
 }

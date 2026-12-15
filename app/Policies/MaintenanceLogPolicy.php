@@ -29,23 +29,24 @@ class MaintenanceLogPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
-     * Determine whether the user can update the model.
+     * Closed logs are frozen and only drafts can be updated.
      */
     public function update(User $user, MaintenanceLog $maintenanceLog): bool
     {
-        return false;
+        return $maintenanceLog->isDraft();
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * only draft logs can discarded before closing.
      */
     public function delete(User $user, MaintenanceLog $maintenanceLog): bool
     {
-        return false;
+        return $maintenanceLog->isDraft()
+            && ($user->isAdmin() || $maintenanceLog->technician_id === $user->getKey());
     }
 
     /**

@@ -10,21 +10,22 @@ class UserInfolist
     public static function configure(Schema $schema): Schema
     {
         return $schema
-            ->components([
-                TextEntry::make('id')
-                    ->label('ID'),
-                TextEntry::make('full_name'),
+                        ->components([
+                TextEntry::make('full_name')
+                    ->label('Full Name')
+                    ->weight('bold'),
+                TextEntry::make('username'),
+                TextEntry::make('role')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => ucfirst($state)),
                 TextEntry::make('email')
-                    ->label('Email address'),
-                TextEntry::make('role'),
+                    ->label('Email Address'),
                 TextEntry::make('contact_number')
                     ->placeholder('-'),
-                TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
-                TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                TextEntry::make('last_seen_at')
+                    ->label('Last Seen')
+                    ->since()
+                    ->placeholder('Never'),
             ]);
     }
 }
