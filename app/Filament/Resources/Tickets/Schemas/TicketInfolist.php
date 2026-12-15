@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Tickets\Schemas;
 
 use App\Models\Ticket;
+use App\Livewire\Admin\TicketSupportChat;
+use Filament\Schemas\Components\Livewire;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -104,6 +106,9 @@ class TicketInfolist
                             ->placeholder('Not resolved yet.')
                             ->columnSpanFull(),
                     ])
+                    ->columnSpanFull(),
+
+                Livewire::make(TicketSupportChat::class)
                     ->columnSpanFull(),
             ]);
     }

@@ -98,6 +98,10 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('filament.user-label'),   // "John Doe, Technician"
             )
+             ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => view('filament.reverb-listener'),
+         )
 
             ->middleware([
                 EncryptCookies::class,

@@ -10,6 +10,7 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/Livewire/Admin/**/*';
 
 @theme {
   --color-sidebar: #437F97;   --color-nav-active: #639BB6;

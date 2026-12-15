@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Illuminate\Support\Str;
+use Livewire\Attributes\On;
 
 class Dashboard extends BaseDashboard
 {
@@ -15,6 +16,12 @@ class Dashboard extends BaseDashboard
     public function getHeading(): string
     {
         return 'Dashboard';
+    }
+
+     #[On('ticket-escalated')]
+    public function refreshOnEscalation(): void
+    {
+        // Triggers Livewire re-render of Dashboard stats & tickets
     }
 
     /**
