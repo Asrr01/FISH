@@ -186,6 +186,10 @@
                            class="rounded-xl border border-[#437F97] bg-white px-4 py-2 text-xs font-bold text-[#437F97]">
                             Back to Device
                         </a>
+                        <a href="{{ route('mobile.track', $ticket->tracking_code) }}"
+                          class="rounded-xl border border-[#437F97] bg-white px-4 py-2 text-xs font-bold text-[#437F97]">
+                             Track Status
+                         </a>
                     </div>
                 </div>
             @endif

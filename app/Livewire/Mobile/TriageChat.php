@@ -202,20 +202,24 @@ class TriageChat extends Component
         $firstUserMsg = collect($this->messages)
             ->firstWhere('sender', 'user')['message'] ?? 'Hardware issue reported via NFC portal';
 
-        $lastAiMsg = collect($this->messages)
-            ->where('sender', 'ai')
-            ->last()['message'] ?? null;
+        // Structured AI diagnosis (priority, category, summary, symptoms, cause)
+        $diagnosis = app(GeminiService::class)->diagnose($this->device, $this->messages);
 
-        $ticket = DB::transaction(function () use ($firstUserMsg, $lastAiMsg) {
+        $ticket = DB::transaction(function () use ($firstUserMsg, $diagnosis) {
             $ticket = Ticket::create([
                 'device_id'           => $this->device->id,
                 'reported_by_name'    => trim($this->reporterName) ?: 'Walk-in Customer',
                 'reported_by_contact' => trim($this->reporterContact) ?: null,
-                'category'            => $this->selectedCategory,
+                'category'            => $diagnosis['category'],
                 'reported_issue'      => Str::limit($firstUserMsg, 200),
                 'status'              => 'open',
-                'priority'            => 'medium',
-                'ai_summary'          => $lastAiMsg ? Str::limit($lastAiMsg, 300) : null,
+                'priority'            => $diagnosis['priority'],
+                'ai_summary'          => Str::limit($diagnosis['summary'], 300),
+                'ai_diagnosis'        => [
+                    'symptoms'        => $diagnosis['symptoms'],
+                    'fixes_tried'     => $diagnosis['fixes_tried'],
+                    'suspected_cause' => $diagnosis['suspected_cause'],
+                ],
             ]);
 
             $ticket->refresh(); // Load DB-generated tracking_code

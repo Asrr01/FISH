@@ -10,6 +10,9 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use App\Models\Device;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 
 class DevicesTable
 {
@@ -48,6 +51,13 @@ class DevicesTable
                         'written' => 'info',
                         default   => 'gray',
                     }),
+                TextColumn::make('nfc_url')
+                    ->label('NFC Payload URL')
+                    ->state(fn (Device $record) => route('mobile.scan', $record->nfc_tag_uid))
+                    ->copyable()
+                    ->copyMessage('NFC URL copied - paste it into NFC Tools')
+                    ->limit(30)
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -87,9 +97,20 @@ class DevicesTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                ViewAction::make(),
+                 ViewAction::make(),
                 EditAction::make(),
-            ])
+                Action::make('markWritten')
+                    ->label('Mark Tag Written')
+                    ->icon('heroicon-o-signal')
+                    ->color('info')
+                    ->visible(fn (Device $record) => $record->nfc_status === 'unwritten')
+                    ->requiresConfirmation()
+                    ->modalDescription(fn (Device $record) => 'Confirm the sticker now contains: ' . route('mobile.scan', $record->nfc_tag_uid))
+                    ->action(function (Device $record) {
+                        $record->update(['nfc_status' => 'written']);
+                        Notification::make()->title("{$record->asset_tag} NFC tag marked as written")->success()->send();
+             }),
+         ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

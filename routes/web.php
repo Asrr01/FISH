@@ -5,6 +5,7 @@ use App\Livewire\Mobile\ScanLanding;
 use App\Livewire\Mobile\TriageChat;
 use App\Models\Device;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Mobile\TrackTicket;
 
 Route::view('/', 'welcome')->name('home');
 
@@ -18,3 +19,4 @@ Route::get('/demo', function () {
 Route::get('/scan/{nfc_uid}', ScanLanding::class)->name('mobile.scan');
 Route::get('/chat/{nfc_uid}', TriageChat::class)->name('mobile.chat');
 Route::get('/history/{nfc_uid}', RepairHistory::class)->name('mobile.history');
+Route::get('/track/{tracking_code}', TrackTicket::class)->name('mobile.track');
