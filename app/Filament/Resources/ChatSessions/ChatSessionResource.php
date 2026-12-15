@@ -26,6 +26,8 @@ class ChatSessionResource extends Resource
 
     protected static ?string $modelLabel = 'Chat Session';
 
+    protected static ?int $navigationSort = 5;
+
     public static function canCreate(): bool
     {
         return false;

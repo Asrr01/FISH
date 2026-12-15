@@ -116,8 +116,13 @@ class TicketsTable
                         'resolved'     => 'Resolved',
                         'cancelled'    => 'Cancelled',
                     ]),
-                SelectFilter::make('priority')->options([
-                    'low' => 'Low', 'medium' => 'Medium', 'high' => 'High', 'critical' => 'Critical',
+                SelectFilter::make('priority')
+                ->multiple()
+                ->options([
+                    'low' => 'Low', 
+                    'medium' => 'Medium', 
+                    'high' => 'High', 
+                    'critical' => 'Critical',
                 ]),
                 TernaryFilter::make('unclaimed')
                     ->label('Unclaimed only')

@@ -20,8 +20,26 @@ class TicketResource extends Resource
 {
     protected static ?string $model = Ticket::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
 
+    protected static ?int $navigationSort = 1;
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::getModel()::whereIn('status', ['open', 'claimed', 'under_repair'])->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        $hasUrgent = static::getModel()::whereIn('status', ['open', 'claimed', 'under_repair'])
+            ->whereIn('priority', ['high', 'critical'])
+            ->exists();
+
+        return $hasUrgent ? 'danger' : 'warning';
+    }
+    
     public static function form(Schema $schema): Schema
     {
         return TicketForm::configure($schema);

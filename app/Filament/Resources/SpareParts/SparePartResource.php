@@ -18,8 +18,25 @@ class SparePartResource extends Resource
 {
     protected static ?string $model = SparePart::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCpuChip;
 
+    protected static ?string $navigationLabel = 'Spare Parts';
+
+    protected static ?int $navigationSort = 4;
+
+    public static function getNavigationBadge(): ?string
+    {
+        $lowCount = static::getModel()::whereColumn('quantity', '<=', 'low_stock_threshold')->count();
+
+        return $lowCount > 0 ? (string) $lowCount : null;
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        $hasOut = static::getModel()::outOfStock()->exists();
+
+        return $hasOut ? 'danger' : 'warning';
+    }
     public static function form(Schema $schema): Schema
     {
         return $schema
