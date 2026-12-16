@@ -15,6 +15,10 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'demo_portal' => (bool) env('ENABLE_DEMO_PORTAL', true),
+
+    'ticket_sla_minutes' => (int) env('TICKET_SLA_MINUTES', 60),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
