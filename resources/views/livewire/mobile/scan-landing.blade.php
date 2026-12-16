@@ -1,7 +1,7 @@
 <div class="flex min-h-dvh flex-col">
     <!-- 3.1 Nav bar -->
     <header class="flex h-14 shrink-0 items-center bg-[#437F97] px-5 text-white">
-        <a href="{{ route('mobile.demo') }}" aria-label="Back" class="flex size-8 items-center justify-center rounded-lg hover:bg-white/10">
+        <a href="{{ \Illuminate\Support\Facades\Route::has('mobile.demo') ? route('mobile.demo') : route('home') }}" aria-label="Back" class="flex size-8 items-center justify-center rounded-lg hover:bg-white/10">
             <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m12 19-7-7 7-7"/>
                 <path d="M19 12H5"/>
@@ -25,9 +25,11 @@
             <p class="mt-2 text-sm text-[#64748B]">
                 No registered workstation matches NFC tag <span class="font-mono font-semibold text-[#12263A]">{{ $nfcUid }}</span>.
             </p>
-            <a href="{{ route('mobile.demo') }}" class="mt-6 inline-flex h-12 items-center justify-center rounded-2xl bg-[#437F97] px-6 text-sm font-bold text-white">
-                Select a Demo Workstation
-            </a>
+            @if (\Illuminate\Support\Facades\Route::has('mobile.demo'))
+                <a href="{{ route('mobile.demo') }}" class="mt-6 inline-flex h-12 items-center justify-center rounded-2xl bg-[#437F97] px-6 text-sm font-bold text-white">
+                    Select a Demo Workstation
+                </a>
+            @endif
         </div>
     @else
         <!-- 3.10 + 3.8 Device Identity -->
@@ -76,6 +78,10 @@
                         — {{ Str::limit($device->activeTicket->reported_issue, 60) }}
                     @endif
                 </p>
+                <a href="{{ route('mobile.track', $device->activeTicket->tracking_code) }}"
+                   class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#437F97] hover:underline">
+                    Track Live Status &rarr;
+                </a>
             </div>
         @endif
 

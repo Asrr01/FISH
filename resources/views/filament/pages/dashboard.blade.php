@@ -5,9 +5,14 @@
             <h2 class="font-heading text-2xl font-bold leading-8 tracking-[-0.25px] text-ink">
                 {{ $greeting }}
             </h2>
-            <p class="text-[15px] leading-[22px] text-muted">
-                Here's what needs your attention.
-            </p>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <p class="text-[15px] leading-[22px] text-muted">
+                    Here's what needs your attention.
+                </p>
+                <span class="inline-flex items-center rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-primary">
+                    Auto-Escalation SLA: {{ config('app.ticket_sla_minutes') }}m
+                </span>
+            </div>
         </div>
 
         {{-- Stat Row (Section B3 + E2: 4 cards, white default -> #437F97 hover) --}}
@@ -235,10 +240,10 @@
                 </div>
 
                 <a href="{{ $sparePartsUrl }}"
-                   class="flex items-center justify-between rounded-lg border border-line bg-surface-subtle px-4 py-3 transition hover:border-primary/40">
+                   class="flex items-center justify-between rounded-lg border border-line bg-page px-4 py-3 transition hover:border-primary/40">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wider text-muted">Low / Out-of-Stock Parts</p>
-                        <p class="font-heading text-xl font-semibold {{ $lowStockPartsCount > 0 ? 'text-urgent' : 'text-ok' }}">
+                        <p class="font-heading text-xl font-semibold {{ $lowStockPartsCount > 0 ? 'text-danger' : 'text-ok' }}">
                             {{ $lowStockPartsCount }} {{ \Illuminate\Support\Str::plural('item', $lowStockPartsCount) }}
                         </p>
                     </div>
@@ -256,7 +261,7 @@
                             <span class="truncate text-ink">{{ $row->category }}</span>
                             <span class="text-muted">{{ $row->total }} ({{ $pct }}%)</span>
                         </div>
-                        <div class="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-page">
                             <div class="h-full rounded-full bg-primary" style="width: {{ $pct }}%"></div>
                         </div>
                     </div>
@@ -275,7 +280,7 @@
                                 <p class="truncate text-sm font-semibold text-ink">{{ $station->asset_tag }}</p>
                                 <p class="truncate text-xs text-muted">{{ $station->location }}</p>
                             </div>
-                            <span class="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-semibold text-ink">
+                            <span class="rounded-full bg-page px-2.5 py-0.5 text-xs font-semibold text-ink">
                                 {{ $station->tickets_count }}
                             </span>
                         </div>
