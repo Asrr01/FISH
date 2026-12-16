@@ -120,10 +120,19 @@
 
         <!-- 3.7 Actions -->
         <div class="mt-auto flex flex-col gap-3 px-6 pb-10 pt-8">
-            <a href="{{ route('mobile.chat', $device->nfc_tag_uid) }}"
-               class="font-display flex h-14 items-center justify-center rounded-2xl border-2 border-[#437F97] bg-[#437F97] text-base font-bold text-white transition hover:bg-transparent hover:text-[#437F97] active:scale-[0.99]">
-                {{ $device->activeTicket ? 'Continue Support Chat' : 'Report an Issue' }}
-            </a>
+            @if ($device->status === 'decommissioned')
+                <div class="rounded-2xl border border-[#AC0000]/30 bg-white/80 px-4 py-3 text-center">
+                    <p class="font-display text-sm font-bold text-[#AC0000]">Workstation Out of Service</p>
+                    <p class="mt-0.5 text-xs text-[#64748B]">
+                        This device is decommissioned and cannot accept new fault reports.
+                    </p>
+                </div>
+            @else
+                <a href="{{ route('mobile.chat', $device->nfc_tag_uid) }}"
+                   class="font-display flex h-14 items-center justify-center rounded-2xl border-2 border-[#437F97] bg-[#437F97] text-base font-bold text-white transition hover:bg-transparent hover:text-[#437F97] active:scale-[0.99]">
+                    {{ $device->activeTicket ? 'Continue Support Chat' : 'Report an Issue' }}
+                </a>
+            @endif
             <a href="{{ route('mobile.history', $device->nfc_tag_uid) }}"
                class="flex h-12 items-center justify-center rounded-2xl border-2 border-[#437F97] text-[15px] font-semibold text-[#437F97] transition hover:bg-[#437F97] hover:text-white active:scale-[0.99]">
                 View Repair History

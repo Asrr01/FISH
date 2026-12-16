@@ -40,10 +40,12 @@
             </p>
 
             <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('mobile.demo') }}"
-                   class="inline-flex items-center justify-center rounded-2xl bg-[#437F97] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#35697E]">
-                    Open NFC Demo Portal
-                </a>
+                @if (Route::has('mobile.demo'))
+                    <a href="{{ route('mobile.demo') }}"
+                       class="inline-flex items-center justify-center rounded-2xl bg-[#437F97] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#35697E]">
+                        Open NFC Demo Portal
+                    </a>
+                @endif
                 <a href="{{ url('/admin') }}"
                    class="inline-flex items-center justify-center rounded-2xl border-2 border-[#437F97] bg-white px-6 py-3.5 text-sm font-bold text-[#437F97] transition hover:bg-[#D7EBF4]/50">
                     Open Technician &amp; Admin Panel

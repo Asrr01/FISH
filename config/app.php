@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'demo_portal' => (bool) env('ENABLE_DEMO_PORTAL', true),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

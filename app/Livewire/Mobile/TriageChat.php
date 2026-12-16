@@ -38,6 +38,12 @@ class TriageChat extends Component
             ->where('nfc_tag_uid', $nfc_uid)
             ->firstOrFail();
 
+        // Redirect if device is decommissioned    
+        if ($this->device->status === 'decommissioned') {
+            $this->redirectRoute('mobile.scan', ['nfc_uid' => $nfc_uid], navigate: true);
+            return;
+        }            
+
         // If device already has an active ticket, resume its chat session
         if ($this->device->activeTicket) {
             $this->ticket = $this->device->activeTicket;
@@ -52,6 +58,22 @@ class TriageChat extends Component
             }
         }
 
+        // Resume an existing in-progress chat session from the browser session if present
+        $sessionKey = "fish_chat_{$this->device->id}";
+        if ($savedToken = session($sessionKey)) {
+            $existing = ChatSession::where('session_token', $savedToken)
+                ->where('device_id', $this->device->id)
+                ->where('outcome', 'in_progress')
+                ->first();
+
+            if ($existing) {
+                $this->chatSession = $existing;
+                $this->sessionToken = $existing->session_token;
+                $this->loadMessages();
+                return;
+            }
+        }
+
         // Start a new chat session
         $this->sessionToken = (string) Str::uuid();
         $this->chatSession = ChatSession::create([
@@ -59,6 +81,7 @@ class TriageChat extends Component
             'device_id'     => $this->device->id,
             'outcome'       => 'in_progress',
         ]);
+        session([$sessionKey => $this->sessionToken]);
 
         // Initial Bot Greeting
         $greeting = ChatMessage::create([
@@ -167,6 +190,8 @@ class TriageChat extends Component
             'ended_at' => now(),
         ]);
 
+        session()->forget("fish_chat_{$this->device->id}");
+
         $this->viewState = 'resolved';
     }
 
@@ -176,6 +201,8 @@ class TriageChat extends Component
             'outcome'  => 'in_progress',
             'ended_at' => null,
         ]);
+
+        session(["fish_chat_{$this->device->id}" => $this->sessionToken]);
 
         $this->viewState = 'chat';
     }
@@ -197,6 +224,8 @@ class TriageChat extends Component
             $this->viewState = 'awaiting_repair';
             return;
         }
+
+        session()->forget("fish_chat_{$this->device->id}");
 
         // Gather user's first reported issue text
         $firstUserMsg = collect($this->messages)
