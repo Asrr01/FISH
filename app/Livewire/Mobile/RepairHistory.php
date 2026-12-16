@@ -4,6 +4,7 @@ namespace App\Livewire\Mobile;
 
 use App\Models\Device;
 use App\Models\MaintenanceLog;
+use App\Models\SparePart;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -13,6 +14,7 @@ class RepairHistory extends Component
     public Device $device;
     public string $dateFilter = 'all'; // 'all' | 'week' | 'month' | 'year'
     public string $searchPart = '';
+    public string $categoryFilter = 'all'; // 'all' | 'hardware' | 'software'
 
     public function mount(string $nfc_uid): void
     {
@@ -42,10 +44,17 @@ class RepairHistory extends Component
             });
         }
 
+        if ($this->categoryFilter !== 'all') {
+            $query->whereHas('partUsage', function ($q) {
+                $q->where('category', $this->categoryFilter);
+            });
+        }
+
         $logs = $query->get();
 
         return view('livewire.mobile.repair-history', [
             'logs' => $logs,
+            'categories' => SparePart::query()->orderBy('category')->distinct()->pluck('category'),
         ])->title("F.I.S.H. — Repair History ({$this->device->asset_tag})");
     }
 }

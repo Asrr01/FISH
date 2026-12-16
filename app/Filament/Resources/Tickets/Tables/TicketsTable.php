@@ -15,6 +15,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use App\Filament\Resources\MaintenanceLogs\MaintenanceLogResource;
 
 class TicketsTable
 {
@@ -115,8 +116,13 @@ class TicketsTable
                         'resolved'     => 'Resolved',
                         'cancelled'    => 'Cancelled',
                     ]),
-                SelectFilter::make('priority')->options([
-                    'low' => 'Low', 'medium' => 'Medium', 'high' => 'High', 'critical' => 'Critical',
+                SelectFilter::make('priority')
+                ->multiple()
+                ->options([
+                    'low' => 'Low', 
+                    'medium' => 'Medium', 
+                    'high' => 'High', 
+                    'critical' => 'Critical',
                 ]),
                 TernaryFilter::make('unclaimed')
                     ->label('Unclaimed only')
@@ -133,70 +139,52 @@ class TicketsTable
                         blank: fn (Builder $q) => $q,
                     ),
             ])
-            ->recordActions([
-                ViewAction::make(),
+                     ->recordActions([
+             ViewAction::make(),
 
-                // open -> claimed
-                Action::make('claim')
-                    ->icon('heroicon-o-hand-raised')
-                    ->visible(fn (Ticket $record) => $record->status === 'open')
-                    ->requiresConfirmation()
-                    ->action(function (Ticket $record) {
-                        // Atomic: if two technicians click at the same moment, only one wins
-                        $claimed = Ticket::whereKey($record->getKey())
-                            ->where('status', 'open')
-                            ->update([
-                                'status' => 'claimed',
-                                'assigned_technician_id' => auth()->id(),
-                            ]);
+             // open -> claimed (atomic via Ticket::claimFor)
+             Action::make('claim')
+                 ->label('Claim')
+                 ->icon('heroicon-o-hand-raised')
+                 ->color('info')
+                 ->visible(fn (Ticket $record) => $record->isOpen())
+                 ->requiresConfirmation()
+                 ->action(function (Ticket $record) {
+                     $claimed = $record->claimFor(auth()->user());
 
-                        $claimed
-                            ? Notification::make()->title('Ticket claimed')->success()->send()
-                            : Notification::make()->title('Already claimed by another technician')->warning()->send();
-                    }),
+                     $claimed
+                         ? Notification::make()->title('Ticket claimed')->success()->send()
+                         : Notification::make()->title('Already claimed by another technician')->warning()->send();
+                 }),
 
-                // claimed -> under_repair
-                Action::make('startRepair')
-                    ->label('Start repair')
-                    ->icon('heroicon-o-wrench-screwdriver')
-                    ->visible(fn (Ticket $record) => $record->status === 'claimed'
-                        && $record->assigned_technician_id === auth()->id())
-                    ->action(fn (Ticket $record) => $record->update(['status' => 'under_repair'])),
+             // claimed / under_repair -> open Draft Maintenance Log & redirect to it
+             Action::make('openRepairLog')
+                 ->label('Repair & Resolve')
+                 ->icon('heroicon-o-wrench-screwdriver')
+                 ->color('success')
+                 ->visible(fn (Ticket $record) => $record->isActive()
+                     && ($record->assigned_technician_id === auth()->id() || auth()->user()?->isAdmin()))
+                 ->action(function (Ticket $record) {
+                     $log = $record->openDraftLog(auth()->user());
 
-                // claimed / under_repair -> resolved (+ ledger entry + device back to operational)
-                Action::make('resolve')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->visible(fn (Ticket $record) => in_array($record->status, ['claimed', 'under_repair'])
-                        && $record->assigned_technician_id === auth()->id())
-                    ->schema([
-                        Textarea::make('action_taken')->required()->rows(4),
-                        TagsInput::make('parts_replaced')->placeholder('e.g. HDMI cable, 8GB RAM'),
-                    ])
-                    ->action(function (Ticket $record, array $data) {
-                        DB::transaction(function () use ($record, $data) {
-                            $record->update([
-                                'status'           => 'resolved',
-                                'resolution_notes' => $data['action_taken'],
-                                'resolved_at'      => now(),
-                            ]);
+                     return redirect(MaintenanceLogResource::getUrl('edit', ['record' => $log]));
+                 }),
 
-                            $record->device->maintenanceLogs()->create([
-                                'ticket_id'      => $record->id,
-                                'technician_id'  => auth()->id(),
-                                'action_taken'   => $data['action_taken'],
-                                'parts_replaced' => $data['parts_replaced']
-                                    ? implode(', ', $data['parts_replaced'])
-                                    : null,
-                            ]);
+             // claimed / under_repair -> release back to open
+             Action::make('release')
+                 ->label('Release')
+                 ->icon('heroicon-o-arrow-uturn-left')
+                 ->color('warning')
+                 ->requiresConfirmation()
+                 ->visible(fn (Ticket $record) => $record->isActive()
+                     && ($record->assigned_technician_id === auth()->id() || auth()->user()?->isAdmin()))
+                 ->action(function (Ticket $record) {
+                     $record->release(auth()->user())
+                         ? Notification::make()->title('Ticket released back to queue')->info()->send()
+                         : Notification::make()->title('Unable to release ticket')->warning()->send();
+                 }),
 
-                            $record->device->update(['status' => 'operational']);
-                        });
-
-                        Notification::make()->title('Ticket resolved')->success()->send();
-                    }),
-
-                EditAction::make(), // admins only, enforced by TicketPolicy
-            ]);
+             EditAction::make(),
+         ]);
     }
 }

@@ -2,8 +2,7 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use App\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -15,37 +14,40 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('id')
-                    ->label('ID'),
                 TextColumn::make('full_name')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
+                    ->label('Name')
+                    ->weight('semibold')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('username')
+                    ->searchable()
+                    ->sortable(),
+
                 TextColumn::make('role')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => ucfirst($state))
+                    ->color(fn (string $state) => $state === 'admin' ? 'danger' : 'info')
+                    ->sortable(),
+
+                TextColumn::make('email')
+                    ->label('Email')
                     ->searchable(),
+
                 TextColumn::make('contact_number')
-                    ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-            ])
-            ->filters([
-                //
+                    ->label('Contact')
+                    ->placeholder('-'),
+
+                TextColumn::make('last_seen_at')
+                    ->label('Activity')
+                    ->formatStateUsing(fn ($state, User $record) => $record->isOnline() ? 'Online now' : ($record->last_seen_at?->diffForHumans() ?? 'Never'))
+                    ->badge()
+                    ->color(fn ($state, User $record) => $record->isOnline() ? 'success' : 'gray')
+                    ->sortable(),
             ])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
     }
 }

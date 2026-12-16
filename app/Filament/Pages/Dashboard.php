@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Illuminate\Support\Str;
+use Livewire\Attributes\On;
 
 class Dashboard extends BaseDashboard
 {
@@ -15,6 +16,12 @@ class Dashboard extends BaseDashboard
     public function getHeading(): string
     {
         return 'Dashboard';
+    }
+
+     #[On('ticket-escalated')]
+    public function refreshOnEscalation(): void
+    {
+        // Triggers Livewire re-render of Dashboard stats & tickets
     }
 
     /**
@@ -77,7 +84,27 @@ class Dashboard extends BaseDashboard
             'closedWeekly'      => $closedWeekly,
             'myTickets'         => $myTickets,
             'onlineTechnicians' => $onlineTechnicians,
-            'ticketsUrl'        => TicketResource::getUrl('index'),
-        ];
+            'urgentUrl' => TicketResource::getUrl('index', [
+                'filters' => [
+                    'priority' => ['values' => ['high', 'critical']],
+                    'status'   => ['values' => ['open', 'claimed', 'under_repair']],
+                ],
+            ]),
+            'currentUrl' => TicketResource::getUrl('index', [
+                'filters' => [
+                    'status' => ['values' => ['open', 'claimed', 'under_repair']],
+                ],
+            ]),
+            'availableUrl' => TicketResource::getUrl('index', [
+                'filters' => [
+                    'status'    => ['values' => ['open']],
+                    'unclaimed' => ['value' => 1],
+                ],
+            ]),
+            'closedUrl' => TicketResource::getUrl('index', [
+                'filters' => [
+                    'status' => ['values' => ['resolved']],
+                ],
+            ]),        ];
     }
 }

@@ -2,7 +2,11 @@
 
 namespace App\Filament\Resources\Tickets\Schemas;
 
+use App\Models\Ticket;
+use App\Livewire\Admin\TicketSupportChat;
+use Filament\Schemas\Components\Livewire;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class TicketInfolist
@@ -11,34 +15,101 @@ class TicketInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('id')
-                    ->label('ID'),
-                TextEntry::make('tracking_code'),
-                TextEntry::make('device.id')
-                    ->label('Device'),
-                TextEntry::make('assigned_technician_id')
-                    ->placeholder('-'),
-                TextEntry::make('reported_by_name')
-                    ->placeholder('-'),
-                TextEntry::make('reported_by_contact')
-                    ->placeholder('-'),
-                TextEntry::make('status'),
-                TextEntry::make('priority'),
-                TextEntry::make('ai_summary')
-                    ->placeholder('-')
+                Section::make('Ticket Overview')
+                    ->schema([
+                        TextEntry::make('tracking_code')
+                            ->label('Tracking Code')
+                            ->weight('bold')
+                            ->copyable(),
+
+                        TextEntry::make('status')
+                            ->badge()
+                            ->formatStateUsing(fn (string $state) => str($state)->replace('_', ' ')->title())
+                            ->color(fn (string $state) => match ($state) {
+                                'resolved'                 => 'success',
+                                'claimed', 'under_repair'  => 'info',
+                                default                    => 'gray',
+                            }),
+
+                        TextEntry::make('priority')
+                            ->badge()
+                            ->formatStateUsing(fn (string $state) => match ($state) {
+                                'critical' => 'Urgent',
+                                'high'     => 'High',
+                                default    => 'Normal',
+                            })
+                            ->color(fn (string $state) => match ($state) {
+                                'critical' => 'danger',
+                                'high'     => 'warning',
+                                default    => 'info',
+                            }),
+
+                        TextEntry::make('device.asset_tag')
+                            ->label('Workstation'),
+
+                        TextEntry::make('device.location')
+                            ->label('Location')
+                            ->placeholder('-'),
+
+                        TextEntry::make('technician.full_name')
+                            ->label('Assigned Technician')
+                            ->placeholder('Unclaimed'),
+
+                        TextEntry::make('category')
+                            ->placeholder('Hardware Fault'),
+
+                        TextEntry::make('reported_by_name')
+                            ->label('Reported By')
+                            ->placeholder('Walk-in Customer'),
+
+                        TextEntry::make('reported_by_contact')
+                            ->label('Contact / Seat')
+                            ->placeholder('-'),
+
+                        TextEntry::make('created_at')
+                            ->label('Reported At')
+                            ->dateTime(),
+
+                        TextEntry::make('claimed_at')
+                            ->label('Claimed At')
+                            ->dateTime()
+                            ->placeholder('-'),
+
+                        TextEntry::make('resolved_at')
+                            ->label('Resolved At')
+                            ->dateTime()
+                            ->placeholder('-'),
+                    ])
+                    ->columns(3)
                     ->columnSpanFull(),
-                TextEntry::make('resolution_notes')
-                    ->placeholder('-')
+
+                Section::make('Issue & AI Triage Summary')
+                    ->schema([
+                        TextEntry::make('reported_issue')
+                            ->label('Customer Reported Issue')
+                            ->placeholder('-')
+                            ->columnSpanFull(),
+
+                        TextEntry::make('ai_summary')
+                            ->label('AI Triage Summary')
+                            ->placeholder('No AI summary recorded.')
+                            ->columnSpanFull(),
+
+                        TextEntry::make('ai_diagnosis.suspected_cause')
+                            ->label('Suspected Cause')
+                            ->formatStateUsing(fn ($state) => is_array($state) ? implode(', ', $state) : $state)
+                            ->visible(fn (Ticket $record) => ! empty($record->ai_diagnosis))
+                            ->columnSpanFull(),
+
+                        TextEntry::make('resolution_notes')
+                            ->label('Resolution Notes')
+                            ->placeholder('Not resolved yet.')
+                            ->columnSpanFull(),
+                    ])
                     ->columnSpanFull(),
-                TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
-                TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
-                TextEntry::make('resolved_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+
+                Livewire::make(TicketSupportChat::class)
+                    ->columnSpanFull(),
             ]);
     }
 }

@@ -13,7 +13,7 @@
         {{-- Stat Row (Section B3 + E2: 4 cards, white default -> #437F97 hover) --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {{-- Urgent open --}}
-            <a href="{{ $ticketsUrl }}"
+            <a href="{{ $urgentUrl }}"
                class="group flex min-w-0 flex-col gap-2 rounded-xl border border-primary bg-white p-4 shadow-sm transition hover:bg-primary">
                 <div class="flex items-center justify-between">
                     <span class="text-[13px] font-bold leading-[18px] text-black group-hover:text-white">
@@ -29,7 +29,7 @@
             </a>
 
             {{-- Current tickets --}}
-            <a href="{{ $ticketsUrl }}"
+            <a href="{{ $currentUrl }}"
                class="group flex min-w-0 flex-col gap-2 rounded-xl border border-primary bg-white p-4 shadow-sm transition hover:bg-primary">
                 <div class="flex items-center justify-between">
                     <span class="text-[13px] font-bold leading-[18px] text-black group-hover:text-white">
@@ -45,7 +45,7 @@
             </a>
 
             {{-- Available --}}
-            <a href="{{ $ticketsUrl }}"
+            <a href="{{ $availableUrl }}"
                class="group flex min-w-0 flex-col gap-2 rounded-xl border border-primary bg-white p-4 shadow-sm transition hover:bg-primary">
                 <div class="flex items-center justify-between">
                     <span class="text-[13px] font-bold leading-[18px] text-black group-hover:text-white">
@@ -62,7 +62,7 @@
             </a>
 
             {{-- Closed (weekly) --}}
-            <a href="{{ $ticketsUrl }}"
+            <a href="{{ $closedUrl }}"
                class="group flex min-w-0 flex-col gap-2 rounded-xl border border-primary bg-white p-4 shadow-sm transition hover:bg-primary">
                 <div class="flex items-center justify-between">
                     <span class="text-[13px] font-bold leading-[18px] text-black group-hover:text-white">

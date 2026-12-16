@@ -29,35 +29,29 @@ class DevicePolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return in_array($user->role, ['admin', 'technician']);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Device $device): bool
     {
-        return false;
+        return in_array($user->role, ['admin', 'technician']);
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Soft-delete only (preserves historical tickets & maintenance logs).
      */
     public function delete(User $user, Device $device): bool
     {
-        return false;
+        return $user->isAdmin();
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
     public function restore(User $user, Device $device): bool
     {
-        return false;
+        return $user->isAdmin();
     }
 
     /**
-     * Determine whether the user can permanently delete the model.
+     * Never hard-delete devices because tickets & logs use ON DELETE RESTRICT.
      */
     public function forceDelete(User $user, Device $device): bool
     {
