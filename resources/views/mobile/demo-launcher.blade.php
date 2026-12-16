@@ -1,42 +1,43 @@
 @component('layouts.mobile', ['title' => 'F.I.S.H. — NFC Demo Launcher'])
-    <header class="flex h-14 shrink-0 items-center justify-between bg-[#437F97] px-5 text-white">
+    <header class="apple-nav sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between px-4 pr-14">
         <div class="flex items-center gap-2.5">
-            <img src="{{ asset('public/fish-logo.png') }}" alt="FISH" class="size-7 rounded-md bg-white/90 p-0.5 object-contain">
-            <h1 class="font-display text-lg font-bold tracking-[-0.5px]">F.I.S.H. NFC Simulator</h1>
+            <img src="{{ asset('fish-logo.png') }}" alt="FISH" class="size-7 rounded-lg bg-[#437F97]/10 p-1 object-contain">
+            <span class="font-display text-[17px] font-semibold tracking-tight text-[#1C1C1E] dark:text-[#F2F2F7]">NFC Simulator</span>
         </div>
-        <a href="/admin" class="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold hover:bg-white/25">
-            Admin Panel →
+        <a href="/admin"
+           class="fish-squash rounded-full bg-[#437F97]/12 px-3 py-1 text-xs font-semibold text-[#437F97] hover:bg-[#437F97] hover:text-white dark:text-[#7CC0D8]">
+            Admin
         </a>
     </header>
 
-    <div class="flex flex-1 flex-col px-5 py-6">
-        <div class="rounded-2xl bg-[#437F97] p-4 text-white">
-            <h2 class="font-display text-sm font-bold uppercase tracking-wide text-[#E2E8F0]">System Update Demo</h2>
-            <p class="mt-1 text-xs leading-relaxed text-[#F8FAFC]">
-                Select any registered workstation below to simulate tapping its physical NFC tag on a mobile phone.
+    <div class="flex flex-1 flex-col px-4 py-5">
+        <div class="px-1">
+            <h1 class="font-display text-[28px] font-bold tracking-tight text-[#1C1C1E] dark:text-[#F2F2F7]">Workstations</h1>
+            <p class="mt-0.5 text-[13px] text-[#6E6E73] dark:text-[#98989D]">
+                Tap any registered station below to simulate scanning its NFC tag.
             </p>
         </div>
 
-        <div class="mt-5 flex flex-col gap-3">
+        <div class="apple-card mt-4 divide-y divide-[#3C3C43]/10 overflow-hidden rounded-2xl dark:divide-white/10">
             @foreach ($devices as $device)
                 <a href="{{ route('mobile.scan', $device->nfc_tag_uid) }}"
-                   class="flex items-center justify-between rounded-2xl border-2 border-[#437F97]/25 bg-white p-4 transition hover:border-[#437F97] active:scale-[0.99]">
-                    <div>
+                   class="fish-squash flex items-center justify-between px-4 py-3.5 transition hover:bg-black/5 dark:hover:bg-white/5">
+                    <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="font-display text-base font-bold text-[#12263A]">{{ $device->asset_tag }}</span>
-                            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase
-                                {{ $device->status === 'operational' ? 'bg-[#E3F4EA] text-[#1A7C4A]' : 'bg-[#FDF1E0] text-[#B45309]' }}">
+                            <span class="font-display text-[15px] font-semibold text-[#1C1C1E] dark:text-[#F2F2F7]">{{ $device->asset_tag }}</span>
+                            <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize
+                                {{ $device->status === 'operational'
+                                    ? 'bg-[#34C759]/15 text-[#1B7A34]'
+                                    : ($device->status === 'decommissioned' ? 'bg-[#FF3B30]/12 text-[#C62828]' : 'bg-[#FF9500]/15 text-[#B45309]') }}">
                                 {{ str_replace('_', ' ', $device->status) }}
                             </span>
                         </div>
-                        <p class="mt-0.5 text-xs text-[#64748B]">{{ $device->location }} · {{ $device->device_type }}</p>
-                        <p class="mt-1 font-mono text-[10px] text-[#94A3B8]">NFC UID: {{ $device->nfc_tag_uid }}</p>
+                        <p class="mt-0.5 truncate text-xs text-[#6E6E73]">{{ $device->location }} · {{ $device->device_type }}</p>
+                        <p class="mt-0.5 font-mono text-[10px] text-[#8E8E93]">{{ $device->nfc_tag_uid }}</p>
                     </div>
-                    <span class="flex size-9 items-center justify-center rounded-xl bg-[#437F97] text-white">
-                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <path d="m9 18 6-6-6-6"/>
-                        </svg>
-                    </span>
+                    <svg class="size-4 shrink-0 text-[#C7C7CC]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
                 </a>
             @endforeach
         </div>

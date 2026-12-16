@@ -27,6 +27,7 @@ class TicketForm
                             ->relationship('device', 'asset_tag')
                             ->searchable()
                             ->preload()
+                            ->disabled(fn (string $operation): bool => $operation === 'edit' && ! (auth()->user()?->isAdmin()))
                             ->required(),
 
                         Select::make('assigned_technician_id')
@@ -34,6 +35,7 @@ class TicketForm
                             ->relationship('technician', 'full_name')
                             ->searchable()
                             ->preload()
+                            ->disabled(fn (string $operation): bool => $operation === 'edit' && ! (auth()->user()?->isAdmin()))
                             ->placeholder('Unclaimed'),
 
                         Select::make('category')

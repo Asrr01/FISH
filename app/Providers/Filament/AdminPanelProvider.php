@@ -39,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('fish-logo.png'))
 
             // ---- Look & feel -----------------------------------------------------------------
-            ->darkMode(false)                       // Figma is light-only
+            ->darkMode(true)                       // Figma is light-only
             ->font('Inter')                         // body text; Lexend is loaded below for headings
             ->colors([
                 // Figma: default #437F97, hover #2C5A6C, active nav #639BB6

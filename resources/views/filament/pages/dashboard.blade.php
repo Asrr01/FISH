@@ -9,7 +9,7 @@
                 <p class="text-[15px] leading-[22px] text-muted">
                     Here's what needs your attention.
                 </p>
-                <span class="inline-flex items-center rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <span class="inline-flex items-center rounded-full border border-line bg-[#F9FAFC] px-2.5 py-0.5 text-xs font-semibold text-primary dark:bg-[#1C1C1E] dark:text-[#7CC0D8]">
                     Auto-Escalation SLA: {{ config('app.ticket_sla_minutes') }}m
                 </span>
             </div>
@@ -19,41 +19,41 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {{-- Urgent open --}}
             <a href="{{ $urgentUrl }}"
-               class="group flex min-w-0 flex-col gap-2 rounded-xl border border-primary bg-white p-4 shadow-sm transition hover:bg-primary">
+               class="group flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-[#F9FAFC] p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:bg-primary active:scale-[0.97] dark:bg-[#1C1C1E]">
                 <div class="flex items-center justify-between">
-                    <span class="text-[13px] font-bold leading-[18px] text-black group-hover:text-white">
+                    <span class="text-[13px] font-bold leading-[18px] text-ink group-hover:text-white">
                         Urgent open
                     </span>
                     <svg class="size-6 shrink-0 text-danger group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
                         <path d="M12 4v10M12 19v.01"/>
                     </svg>
                 </div>
-                <p class="font-heading text-[32px] font-bold leading-10 tracking-[-0.5px] text-black group-hover:text-white">
+                <p class="font-heading text-[32px] font-bold leading-10 tracking-[-0.5px] text-ink group-hover:text-white">
                     {{ $urgentOpen }}
                 </p>
             </a>
 
             {{-- Current tickets --}}
             <a href="{{ $currentUrl }}"
-               class="group flex min-w-0 flex-col gap-2 rounded-xl border border-primary bg-white p-4 shadow-sm transition hover:bg-primary">
+               class="group flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-[#F9FAFC] p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:bg-primary active:scale-[0.97] dark:bg-[#1C1C1E]">
                 <div class="flex items-center justify-between">
-                    <span class="text-[13px] font-bold leading-[18px] text-black group-hover:text-white">
+                    <span class="text-[13px] font-bold leading-[18px] text-ink group-hover:text-white">
                         Current tickets
                     </span>
-                    <svg class="size-6 shrink-0 text-[#1A5FB4] group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="size-6 shrink-0 text-[#1A5FB4] group-hover:text-white dark:text-[#60A5FA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z"/>
                     </svg>
                 </div>
-                <p class="font-heading text-[32px] font-bold leading-10 tracking-[-0.5px] text-black group-hover:text-white">
+                <p class="font-heading text-[32px] font-bold leading-10 tracking-[-0.5px] text-ink group-hover:text-white">
                     {{ $currentTickets }}
                 </p>
             </a>
 
             {{-- Available --}}
             <a href="{{ $availableUrl }}"
-               class="group flex min-w-0 flex-col gap-2 rounded-xl border border-primary bg-white p-4 shadow-sm transition hover:bg-primary">
+               class="group flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-[#F9FAFC] p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:bg-primary active:scale-[0.97] dark:bg-[#1C1C1E]">
                 <div class="flex items-center justify-between">
-                    <span class="text-[13px] font-bold leading-[18px] text-black group-hover:text-white">
+                    <span class="text-[13px] font-bold leading-[18px] text-ink group-hover:text-white">
                         Available
                     </span>
                     <svg class="size-6 shrink-0 text-warn group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -61,16 +61,16 @@
                         <path d="M9.5 10.5l.8 1.6 1.7.25-1.25 1.2.3 1.75-1.55-.82-1.55.82.3-1.75-1.25-1.2 1.7-.25.8-1.6Z"/>
                     </svg>
                 </div>
-                <p class="font-heading text-[32px] font-bold leading-10 tracking-[-0.5px] text-black group-hover:text-white">
+                <p class="font-heading text-[32px] font-bold leading-10 tracking-[-0.5px] text-ink group-hover:text-white">
                     {{ $availableTickets }}
                 </p>
             </a>
 
             {{-- Closed (weekly) --}}
             <a href="{{ $closedUrl }}"
-               class="group flex min-w-0 flex-col gap-2 rounded-xl border border-primary bg-white p-4 shadow-sm transition hover:bg-primary">
+               class="group flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-[#F9FAFC] p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:bg-primary active:scale-[0.97] dark:bg-[#1C1C1E]">
                 <div class="flex items-center justify-between">
-                    <span class="text-[13px] font-bold leading-[18px] text-black group-hover:text-white">
+                    <span class="text-[13px] font-bold leading-[18px] text-ink group-hover:text-white">
                         Closed (weekly)
                     </span>
                     <svg class="size-6 shrink-0 text-ok group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -78,7 +78,7 @@
                         <path d="m8 12 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <p class="font-heading text-[32px] font-bold leading-10 tracking-[-0.5px] text-black group-hover:text-white">
+                <p class="font-heading text-[32px] font-bold leading-10 tracking-[-0.5px] text-ink group-hover:text-white">
                     {{ $closedWeekly }}
                 </p>
             </a>
@@ -111,7 +111,7 @@
                         };
                     @endphp
 
-                    <article class="flex flex-col gap-4 rounded-xl border border-primary bg-white p-6 shadow-sm">
+                    <article class="flex flex-col gap-4 rounded-2xl border border-line bg-[#F9FAFC] p-6 shadow-xs dark:bg-[#1C1C1E]">
                         {{-- Row 1: Code + Chips + Claimed time --}}
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
@@ -177,13 +177,13 @@
                             </div>
 
                             <a href="{{ \App\Filament\Resources\Tickets\TicketResource::getUrl('view', ['record' => $ticket]) }}"
-                               class="inline-flex h-10 items-center justify-center rounded-[10px] border-2 border-primary bg-primary px-4 text-[15px] font-semibold leading-5 text-white transition hover:border-primary-hover hover:bg-primary-hover">
+                               class="inline-flex h-9 items-center justify-center rounded-full bg-primary px-4 text-xs font-semibold text-white transition duration-200 hover:bg-primary-hover active:scale-95">
                                 View Ticket
                             </a>
                         </div>
                     </article>
                 @empty
-                    <div class="rounded-xl border border-line bg-white p-8 text-center shadow-sm">
+                    <div class="rounded-2xl border border-line bg-[#F9FAFC] p-8 text-center shadow-xs dark:bg-[#1C1C1E]">
                         <p class="font-heading text-base font-semibold text-ink">No active tickets assigned to you</p>
                         <p class="mt-1 text-sm text-muted">Check Available Tickets to claim a new work order.</p>
                     </div>
@@ -192,7 +192,7 @@
 
             {{-- Right: Online technicians --}}
             <aside class="flex flex-col">
-                <div class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+                <div class="flex flex-col gap-4 rounded-2xl border border-line bg-[#F9FAFC] p-6 shadow-xs dark:bg-[#1C1C1E]">
                     <h3 class="font-heading text-xl font-semibold leading-7 text-ink">
                         Online technicians
                     </h3>
@@ -230,7 +230,7 @@
         {{-- Operations Analytics (Avg Resolution, Category Breakdown, Top Workstations) --}}
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {{-- Avg Resolution Time & Low Stock --}}
-            <div class="flex flex-col justify-between gap-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+            <div class="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-[#F9FAFC] p-6 shadow-xs dark:bg-[#1C1C1E]">
                 <div>
                     <p class="text-[15px] font-semibold leading-5 text-muted">Avg Resolution Time</p>
                     <p class="font-heading mt-2 text-4xl font-semibold tracking-tight text-ink">
@@ -252,7 +252,7 @@
             </div>
 
             {{-- Tickets by Category --}}
-            <div class="flex flex-col gap-3 rounded-xl border border-line bg-white p-6 shadow-sm">
+            <div class="flex flex-col gap-3 rounded-2xl border border-line bg-[#F9FAFC] p-6 shadow-xs dark:bg-[#1C1C1E]">
                 <h3 class="font-heading text-lg font-semibold text-ink">Tickets by Category</h3>
                 @forelse ($categoryBreakdown as $row)
                     @php $pct = round(($row->total / $categoryTotal) * 100); @endphp
@@ -271,7 +271,7 @@
             </div>
 
             {{-- Top Faulty Workstations --}}
-            <div class="flex flex-col gap-3 rounded-xl border border-line bg-white p-6 shadow-sm">
+            <div class="flex flex-col gap-3 rounded-2xl border border-line bg-[#F9FAFC] p-6 shadow-xs dark:bg-[#1C1C1E]">
                 <h3 class="font-heading text-lg font-semibold text-ink">Top Workstations by Tickets</h3>
                 <div class="flex flex-col divide-y divide-line">
                     @forelse ($topWorkstations as $station)
