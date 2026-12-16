@@ -221,5 +221,69 @@
                 </div>
             </aside>
         </div>
+
+        {{-- Operations Analytics (Avg Resolution, Category Breakdown, Top Workstations) --}}
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {{-- Avg Resolution Time & Low Stock --}}
+            <div class="flex flex-col justify-between gap-4 rounded-xl border border-line bg-white p-6 shadow-sm">
+                <div>
+                    <p class="text-[15px] font-semibold leading-5 text-muted">Avg Resolution Time</p>
+                    <p class="font-heading mt-2 text-4xl font-semibold tracking-tight text-ink">
+                        {{ $avgResolutionLabel }}
+                    </p>
+                    <p class="mt-1 text-xs text-muted">From report escalation to closed repair log</p>
+                </div>
+
+                <a href="{{ $sparePartsUrl }}"
+                   class="flex items-center justify-between rounded-lg border border-line bg-surface-subtle px-4 py-3 transition hover:border-primary/40">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-muted">Low / Out-of-Stock Parts</p>
+                        <p class="font-heading text-xl font-semibold {{ $lowStockPartsCount > 0 ? 'text-urgent' : 'text-ok' }}">
+                            {{ $lowStockPartsCount }} {{ \Illuminate\Support\Str::plural('item', $lowStockPartsCount) }}
+                        </p>
+                    </div>
+                    <span class="text-xs font-semibold text-primary">Manage &rarr;</span>
+                </a>
+            </div>
+
+            {{-- Tickets by Category --}}
+            <div class="flex flex-col gap-3 rounded-xl border border-line bg-white p-6 shadow-sm">
+                <h3 class="font-heading text-lg font-semibold text-ink">Tickets by Category</h3>
+                @forelse ($categoryBreakdown as $row)
+                    @php $pct = round(($row->total / $categoryTotal) * 100); @endphp
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center justify-between text-xs font-semibold">
+                            <span class="truncate text-ink">{{ $row->category }}</span>
+                            <span class="text-muted">{{ $row->total }} ({{ $pct }}%)</span>
+                        </div>
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
+                            <div class="h-full rounded-full bg-primary" style="width: {{ $pct }}%"></div>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-sm text-muted">No categorized tickets yet.</p>
+                @endforelse
+            </div>
+
+            {{-- Top Faulty Workstations --}}
+            <div class="flex flex-col gap-3 rounded-xl border border-line bg-white p-6 shadow-sm">
+                <h3 class="font-heading text-lg font-semibold text-ink">Top Workstations by Tickets</h3>
+                <div class="flex flex-col divide-y divide-line">
+                    @forelse ($topWorkstations as $station)
+                        <div class="flex items-center justify-between py-2 first:pt-0 last:pb-0">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-ink">{{ $station->asset_tag }}</p>
+                                <p class="truncate text-xs text-muted">{{ $station->location }}</p>
+                            </div>
+                            <span class="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-semibold text-ink">
+                                {{ $station->tickets_count }}
+                            </span>
+                        </div>
+                    @empty
+                        <p class="text-sm text-muted">No workstations registered yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
     </div>
 </x-filament-panels::page>

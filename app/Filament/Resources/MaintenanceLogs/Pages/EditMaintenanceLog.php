@@ -42,6 +42,26 @@ class EditMaintenanceLog extends EditRecord
                             ->success()
                             ->send();
 
+                        $lowParts = $log->partUsages()
+                            ->with('sparePart')
+                            ->get()
+                            ->pluck('sparePart')
+                            ->filter()
+                            ->filter(fn ($part) => $part->quantity <= $part->low_stock_threshold);
+
+                        if ($lowParts->isNotEmpty()) {
+                            $summary = $lowParts
+                                ->map(fn ($part) => "{$part->name} ({$part->quantity} left)")
+                                ->implode(', ');
+
+                            Notification::make()
+                                ->title('Low Spare Part Stock Alert')
+                                ->body("Restock needed: {$summary}")
+                                ->warning()
+                                ->persistent()
+                                ->send();
+                        }
+
                         $this->redirect(MaintenanceLogResource::getUrl('view', ['record' => $log]));
                     } catch (DomainException $e) {
                         Notification::make()

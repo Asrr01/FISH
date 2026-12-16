@@ -2,7 +2,10 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\SpareParts\SparePartResource;
 use App\Filament\Resources\Tickets\TicketResource;
+use App\Models\Device;
+use App\Models\SparePart;
 use App\Models\Ticket;
 use App\Models\User;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -76,14 +79,53 @@ class Dashboard extends BaseDashboard
             ->orderBy('full_name')
             ->get();
 
+        $resolvedMinutes = Ticket::query()
+            ->where('status', 'resolved')
+            ->whereNotNull('resolved_at')
+            ->whereNotNull('created_at')
+            ->get(['created_at', 'resolved_at'])
+            ->avg(fn (Ticket $t) => $t->created_at->diffInMinutes($t->resolved_at));
+
+        $avgResolutionLabel = match (true) {
+            $resolvedMinutes === null => '—',
+            $resolvedMinutes < 60     => round($resolvedMinutes) . 'm',
+            default                   => floor($resolvedMinutes / 60) . 'h ' . round(fmod($resolvedMinutes, 60)) . 'm',
+        };
+
+        $categoryBreakdown = Ticket::query()
+            ->selectRaw('category, COUNT(*) as total')
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->orderByDesc('total')
+            ->limit(5)
+            ->get();
+
+        $categoryTotal = max(1, (int) $categoryBreakdown->sum('total'));
+
+        $topWorkstations = Device::query()
+            ->withCount('tickets')
+            ->orderByDesc('tickets_count')
+            ->limit(5)
+            ->get();
+
+        $lowStockPartsCount = SparePart::query()
+            ->whereColumn('quantity', '<=', 'low_stock_threshold')
+            ->count();
+
         return [
-            'greeting'          => "{$period}, {$firstName}",
-            'urgentOpen'        => $urgentOpen,
-            'currentTickets'    => $currentTicketsCount,
-            'availableTickets'  => $availableCount,
-            'closedWeekly'      => $closedWeekly,
-            'myTickets'         => $myTickets,
-            'onlineTechnicians' => $onlineTechnicians,
+            'greeting'           => "{$period}, {$firstName}",
+            'urgentOpen'         => $urgentOpen,
+            'currentTickets'     => $currentTicketsCount,
+            'availableTickets'   => $availableCount,
+            'closedWeekly'       => $closedWeekly,
+            'avgResolutionLabel' => $avgResolutionLabel,
+            'categoryBreakdown'  => $categoryBreakdown,
+            'categoryTotal'      => $categoryTotal,
+            'topWorkstations'    => $topWorkstations,
+            'lowStockPartsCount' => $lowStockPartsCount,
+            'sparePartsUrl'      => SparePartResource::getUrl('index'),
+            'myTickets'          => $myTickets,
+            'onlineTechnicians'  => $onlineTechnicians,
             'urgentUrl' => TicketResource::getUrl('index', [
                 'filters' => [
                     'priority' => ['values' => ['high', 'critical']],
