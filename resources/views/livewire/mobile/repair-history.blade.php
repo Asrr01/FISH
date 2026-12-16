@@ -24,11 +24,19 @@
         </div>
 
         <!-- Filter Row (3.13) -->
-        <div class="mt-4 flex items-center gap-2.5">
+        <div class="mt-4 flex flex-wrap items-center gap-2">
             <input type="text"
                    wire:model.live.debounce.300ms="searchPart"
                    placeholder="Filter parts or action..."
-                   class="h-9 flex-1 rounded-[6.8px] border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#12263A] placeholder:text-[#437F97] focus:border-[#437F97] focus:outline-none">
+                   class="h-9 min-w-[140px] flex-1 rounded-[6.8px] border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#12263A] placeholder:text-[#437F97] focus:border-[#437F97] focus:outline-none">
+
+            <select wire:model.live="categoryFilter"
+                    class="h-9 rounded-[6.8px] border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#437F97] focus:border-[#437F97] focus:outline-none">
+                <option value="all">All Categories</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category }}">{{ $category }}</option>
+                @endforeach
+            </select>
 
             <select wire:model.live="dateFilter"
                     class="h-9 rounded-[6.8px] border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#437F97] focus:border-[#437F97] focus:outline-none">
@@ -38,7 +46,6 @@
                 <option value="year">Past Year</option>
             </select>
         </div>
-
         <!-- Repair Cards List -->
         <div class="mt-5 flex flex-col gap-3">
             @forelse ($logs as $log)
