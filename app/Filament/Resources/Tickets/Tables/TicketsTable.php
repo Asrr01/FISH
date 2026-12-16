@@ -184,6 +184,34 @@ class TicketsTable
                          : Notification::make()->title('Unable to release ticket')->warning()->send();
                  }),
 
+             // Quick device status change without leaving /admin/tickets
+             Action::make('changeDeviceStatus')
+                 ->label('PC Status')
+                 ->icon('heroicon-o-computer-desktop')
+                 ->color('gray')
+                 ->visible(fn (Ticket $record) => $record->device !== null)
+                 ->fillForm(fn (Ticket $record): array => [
+                     'status' => $record->device?->status ?? 'operational',
+                 ])
+                 ->form([
+                     \Filament\Forms\Components\Select::make('status')
+                         ->label('Workstation Status')
+                         ->options([
+                             'operational'       => 'Operational',
+                             'under_maintenance' => 'Under Maintenance',
+                             'decommissioned'    => 'Decommissioned',
+                         ])
+                         ->required(),
+                 ])
+                 ->action(function (Ticket $record, array $data): void {
+                     $record->device?->update(['status' => $data['status']]);
+
+                     Notification::make()
+                         ->title("{$record->device?->asset_tag} marked as " . str_replace('_', ' ', $data['status']))
+                         ->success()
+                         ->send();
+                 }),
+
              EditAction::make(),
          ]);
     }
