@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\TicketUpdated;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -168,6 +169,13 @@ class MaintenanceLog extends Model
         });
 
         $this->refresh();
+
+        if ($this->ticket_id && ($ticket = $this->ticket()->first())) {
+            try {
+                TicketUpdated::dispatch($ticket);
+            } catch (\Throwable) {
+            }
+        }
     }
 
     // -------------------------------------------------------------------------

@@ -1,4 +1,12 @@
-<div wire:poll.10s class="flex min-h-dvh flex-col bg-[#D7EBF4]">
+<div wire:poll.10s
+     x-data
+     x-init="
+         if (window.Echo) {
+             window.Echo.channel('ticket.{{ $ticket->tracking_code }}')
+                 .listen('TicketUpdated', () => $wire.$refresh());
+         }
+     "
+     class="flex min-h-dvh flex-col bg-[#D7EBF4]">
     <header class="flex h-14 shrink-0 items-center bg-[#437F97] px-5 text-white">
         <a href="{{ route('mobile.scan', $ticket->device?->nfc_tag_uid) }}" aria-label="Back" class="flex size-8 items-center justify-center rounded-lg hover:bg-white/10">
             <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>

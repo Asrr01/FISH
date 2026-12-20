@@ -110,6 +110,14 @@ class DevicesTable
                         $record->update(['nfc_status' => 'written']);
                         Notification::make()->title("{$record->asset_tag} NFC tag marked as written")->success()->send();
              }),
+             Action::make('qrCode')
+                 ->label('QR Label')
+                 ->icon('heroicon-o-qr-code')
+                 ->color('gray')
+                 ->modalHeading(fn (Device $record) => "QR Fallback — {$record->asset_tag}")
+                 ->modalSubmitAction(false)
+                 ->modalCancelActionLabel('Close')
+                 ->modalContent(fn (Device $record) => view('filament.device-qr', ['record' => $record])),
          ])
             ->toolbarActions([
                 BulkActionGroup::make([

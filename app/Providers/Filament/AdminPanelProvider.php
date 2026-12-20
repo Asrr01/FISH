@@ -73,6 +73,7 @@ class AdminPanelProvider extends PanelProvider
                 // danger / warning / success / info keep Filament's red / amber / green / blue
             ])
             ->viteTheme('resources/css/filament/admin/theme.css')
+            ->databaseNotifications()
             ->sidebarWidth('15rem')                 // Figma sidebar is 240px
             ->maxContentWidth(Width::Full)
 

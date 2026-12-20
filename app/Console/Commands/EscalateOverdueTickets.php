@@ -3,7 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Events\TicketEscalated;
+use App\Events\TicketUpdated;
 use App\Models\Ticket;
+use App\Models\User;
+use Filament\Notifications\Notification;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -52,8 +55,14 @@ class EscalateOverdueTickets extends Command
 
             try {
                 TicketEscalated::dispatch($ticket);
+                TicketUpdated::dispatch($ticket);
+                Notification::make()
+                    ->title("Overdue Ticket Escalated: {$ticket->tracking_code}")
+                    ->body("{$ticket->device?->asset_tag} returned to queue as Urgent.")
+                    ->danger()
+                    ->sendToDatabase(User::all());
             } catch (\Throwable $e) {
-                Log::warning("Reverb broadcast failed for overdue ticket {$ticket->tracking_code}: {$e->getMessage()}");
+                Log::warning("Reverb/DB notification failed for overdue ticket {$ticket->tracking_code}: {$e->getMessage()}");
             }
         }
 

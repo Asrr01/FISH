@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\TicketUpdated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -156,6 +157,10 @@ class Ticket extends Model
 
         if ($claimed) {
             $this->refresh();
+            try {
+                TicketUpdated::dispatch($this);
+            } catch (\Throwable) {
+            }
         }
 
         return $claimed === 1;
@@ -183,6 +188,10 @@ class Ticket extends Model
 
         if ($released) {
             $this->refresh();
+            try {
+                TicketUpdated::dispatch($this);
+            } catch (\Throwable) {
+            }
         }
 
         return $released === 1;
@@ -208,6 +217,10 @@ class Ticket extends Model
 
             if ($this->status === 'claimed') {
                 $this->update(['status' => 'under_repair']);
+                try {
+                    TicketUpdated::dispatch($this);
+                } catch (\Throwable) {
+                }
             }
 
             return $log;

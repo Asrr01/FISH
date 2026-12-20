@@ -7,7 +7,9 @@ use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\Device;
 use App\Models\Ticket;
+use App\Models\User;
 use App\Services\GeminiService;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -267,6 +269,16 @@ class TriageChat extends Component
 
         $this->ticket = $ticket;
         $this->viewState = 'awaiting_repair';
+
+        try {
+            Notification::make()
+                ->title("New Ticket {$ticket->tracking_code}")
+                ->body("{$this->device->asset_tag} · {$diagnosis['category']} (" . ucfirst($diagnosis['priority']) . ')')
+                ->warning()
+                ->sendToDatabase(User::all());
+        } catch (\Throwable $e) {
+            Log::warning('Database notification skipped: ' . $e->getMessage());
+        }
 
         // Broadcast to Filament dashboard in real time
         try {

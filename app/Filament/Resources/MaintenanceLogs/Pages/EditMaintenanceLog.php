@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MaintenanceLogs\Pages;
 
 use App\Filament\Resources\MaintenanceLogs\MaintenanceLogResource;
 use App\Models\MaintenanceLog;
+use App\Models\User;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -59,7 +60,8 @@ class EditMaintenanceLog extends EditRecord
                                 ->body("Restock needed: {$summary}")
                                 ->warning()
                                 ->persistent()
-                                ->send();
+                                ->send()
+                                ->sendToDatabase(User::admins()->get());
                         }
 
                         $this->redirect(MaintenanceLogResource::getUrl('view', ['record' => $log]));
