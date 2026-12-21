@@ -60,6 +60,10 @@ class ChatSessionResource extends Resource
                 TextEntry::make('ticket.tracking_code')->label('Ticket')->placeholder('No ticket (self-resolved or abandoned)'),
                 TextEntry::make('created_at')->label('Started')->dateTime(),
                 TextEntry::make('ended_at')->label('Ended')->dateTime()->placeholder('In progress'),
+                TextEntry::make('resolution_summary')
+                    ->label('Steps That Worked Summary')
+                    ->placeholder('None recorded')
+                    ->columnSpanFull(),
 
                 RepeatableEntry::make('messages')
                     ->label('Transcript')

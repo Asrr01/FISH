@@ -28,6 +28,7 @@ class TriageChat extends Component
     public string $reporterName = '';
     public string $reporterContact = '';
     public string $selectedCategory = 'Other';
+    public string $resolutionSummary = '';
 
     /** @var array<int, array{id: string, sender: string, message: string, time: string}> */
     public array $messages = [];
@@ -46,6 +47,7 @@ class TriageChat extends Component
             if ($existingSession) {
                 $this->chatSession = $existingSession;
                 $this->sessionToken = $existingSession->session_token;
+                $this->resolutionSummary = (string) ($existingSession->resolution_summary ?? '');
                 $this->loadMessages();
                 $this->viewState = $this->ticket->isAssigned() ? 'chat' : 'awaiting_repair';
                 return;
@@ -162,9 +164,13 @@ class TriageChat extends Component
 
     public function markIssueFixed(): void
     {
+        $summary = app(GeminiService::class)->summarizeResolution($this->device, $this->messages);
+        $this->resolutionSummary = $summary;
+
         $this->chatSession?->update([
-            'outcome'  => 'resolved_by_ai',
-            'ended_at' => now(),
+            'outcome'            => 'resolved_by_ai',
+            'resolution_summary' => $summary,
+            'ended_at'           => now(),
         ]);
 
         $this->viewState = 'resolved';
@@ -203,9 +209,13 @@ class TriageChat extends Component
             ->firstWhere('sender', 'user')['message'] ?? 'Hardware issue reported via NFC portal';
 
         // Structured AI diagnosis (priority, category, summary, symptoms, cause)
-        $diagnosis = app(GeminiService::class)->diagnose($this->device, $this->messages);
+        $priorResolution = $this->resolutionSummary !== '' ? $this->resolutionSummary : null;
+        $diagnosis = app(GeminiService::class)->diagnose($this->device, $this->messages, $priorResolution);
+        $fixesTried = ! empty($diagnosis['fixes_tried'])
+            ? $diagnosis['fixes_tried']
+            : ($priorResolution ? [$priorResolution] : []);
 
-        $ticket = DB::transaction(function () use ($firstUserMsg, $diagnosis) {
+        $ticket = DB::transaction(function () use ($firstUserMsg, $diagnosis, $fixesTried) {
             $ticket = Ticket::create([
                 'device_id'           => $this->device->id,
                 'reported_by_name'    => trim($this->reporterName) ?: 'Walk-in Customer',
@@ -217,7 +227,7 @@ class TriageChat extends Component
                 'ai_summary'          => Str::limit($diagnosis['summary'], 300),
                 'ai_diagnosis'        => [
                     'symptoms'        => $diagnosis['symptoms'],
-                    'fixes_tried'     => $diagnosis['fixes_tried'],
+                    'fixes_tried'     => $fixesTried,
                     'suspected_cause' => $diagnosis['suspected_cause'],
                 ],
             ]);
@@ -259,12 +269,11 @@ class TriageChat extends Component
     {
         $hasUserMessage = collect($this->messages)->contains('sender', 'user');
         $hasAiTriageReply = collect($this->messages)->where('sender', 'ai')->count() > 1;
-        $lastAiMessage = collect($this->messages)->where('sender', 'ai')->last()['message'] ?? '';
 
         return view('livewire.mobile.triage-chat', [
-            'hasUserMessage'   => $hasUserMessage,
-            'hasAiTriageReply' => $hasAiTriageReply,
-            'lastAiMessage'    => $lastAiMessage,
+            'hasUserMessage'    => $hasUserMessage,
+            'hasAiTriageReply'  => $hasAiTriageReply,
+            'resolutionSummary' => $this->resolutionSummary,
         ])->title("F.I.S.H. — Support Chat ({$this->device->asset_tag})");
     }
 }

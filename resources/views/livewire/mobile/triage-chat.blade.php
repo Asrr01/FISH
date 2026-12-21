@@ -66,7 +66,7 @@
                     Steps That Worked:
                 </h3>
                 <div class="mt-2 whitespace-pre-line text-sm leading-relaxed text-white/95">
-                    {{ Str::limit($lastAiMessage ?: 'Self-service troubleshooting completed.', 220) }}
+                    {{ Str::limit($resolutionSummary ?: 'Self-service troubleshooting completed.', 500) }}
                 </div>
             </div>
 
