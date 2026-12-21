@@ -101,6 +101,23 @@ class TicketInfolist
                             ->visible(fn (Ticket $record) => ! empty($record->ai_diagnosis))
                             ->columnSpanFull(),
 
+                        TextEntry::make('ai_diagnosis.symptoms')
+                            ->label('Reported Symptoms')
+                            ->formatStateUsing(fn ($state) => is_array($state) ? implode(', ', $state) : $state)
+                            ->visible(fn (Ticket $record) => ! empty($record->ai_diagnosis['symptoms']))
+                            ->columnSpanFull(),
+
+                        TextEntry::make('ai_diagnosis.fixes_tried')
+                            ->label('Steps / Fixes Tried')
+                            ->formatStateUsing(fn ($state) => is_array($state) ? collect($state)->map(fn ($s) => '• ' . $s)->implode("\n") : $state)
+                            ->visible(fn (Ticket $record) => ! empty($record->ai_diagnosis['fixes_tried']))
+                            ->columnSpanFull(),
+
+                        TextEntry::make('chatSession.resolution_summary')
+                            ->label('Prior Self-Service Steps That Worked')
+                            ->visible(fn (Ticket $record) => filled($record->chatSession?->resolution_summary))
+                            ->columnSpanFull(),
+
                         TextEntry::make('resolution_notes')
                             ->label('Resolution Notes')
                             ->placeholder('Not resolved yet.')

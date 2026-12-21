@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string      $device_id
  * @property string|null $ticket_id
  * @property string      $outcome          'in_progress' | 'resolved_by_ai' | 'escalated' | 'abandoned'
+ * @property string|null $resolution_summary
  * @property \Illuminate\Support\Carbon|null $ended_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -41,6 +42,7 @@ class ChatSession extends Model
         'device_id',
         'ticket_id',
         'outcome',
+        'resolution_summary',
         'ended_at',
     ];
 
