@@ -36,14 +36,16 @@ class EscalateOverdueTickets extends Command
         $count = 0;
 
         foreach ($overdueTickets as $ticket) {
+            $previousTechnicianId = $ticket->assigned_technician_id;
+
             $updated = Ticket::query()
                 ->whereKey($ticket->getKey())
                 ->whereIn('status', ['claimed', 'under_repair'])
                 ->update([
-                    'status'                 => 'open',
+                    'status' => 'open',
                     'assigned_technician_id' => null,
-                    'claimed_at'             => null,
-                    'priority'               => 'critical',
+                    'claimed_at' => null,
+                    'priority' => 'critical',
                 ]);
 
             if ($updated !== 1) {
@@ -61,6 +63,15 @@ class EscalateOverdueTickets extends Command
                     ->body("{$ticket->device?->asset_tag} returned to queue as Urgent.")
                     ->danger()
                     ->sendToDatabase(User::all());
+
+                // Tell the technician who lost the ticket why it left their queue.
+                if ($previousTechnicianId && ($previousTech = User::find($previousTechnicianId))) {
+                    Notification::make()
+                        ->title("Ticket {$ticket->tracking_code} returned to queue")
+                        ->body("SLA passed on {$ticket->device?->asset_tag} — the ticket was released from your queue and marked Urgent.")
+                        ->warning()
+                        ->sendToDatabase($previousTech);
+                }
             } catch (\Throwable $e) {
                 Log::warning("Reverb/DB notification failed for overdue ticket {$ticket->tracking_code}: {$e->getMessage()}");
             }

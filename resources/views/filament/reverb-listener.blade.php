@@ -12,7 +12,7 @@
 
             window.__fishTicketsListenerBound = true;
 
-            window.Echo.channel('tickets').listen('TicketEscalated', (e) => {
+            window.Echo.private('tickets').listen('TicketEscalated', (e) => {
                 // 1. Pop up native Filament toast notification with a "View Ticket" button
                 if (window.FilamentNotification) {
                     const notif = new window.FilamentNotification()

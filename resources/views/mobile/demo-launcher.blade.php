@@ -1,7 +1,7 @@
 @component('layouts.mobile', ['title' => 'F.I.S.H. — NFC Demo Launcher'])
     <header class="flex h-14 shrink-0 items-center justify-between bg-[#437F97] px-5 text-white">
         <div class="flex items-center gap-2.5">
-            <img src="{{ asset('public/fish-logo.png') }}" alt="FISH" class="size-7 rounded-md bg-white/90 p-0.5 object-contain">
+            <img src="{{ asset('fish-logo.png') }}" alt="FISH" class="size-7 rounded-md bg-white/90 p-0.5 object-contain">
             <h1 class="font-display text-lg font-bold tracking-[-0.5px]">F.I.S.H. NFC Simulator</h1>
         </div>
         <a href="/admin" class="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold hover:bg-white/25">

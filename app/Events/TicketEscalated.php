@@ -3,8 +3,8 @@
 namespace App\Events;
 
 use App\Models\Ticket;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -19,12 +19,14 @@ class TicketEscalated implements ShouldBroadcastNow
     }
 
     /**
-     * @return array<int, Channel>
+     * Private: only authenticated staff can subscribe (see routes/channels.php).
+     *
+     * @return array<int, PrivateChannel>
      */
     public function broadcastOn(): array
     {
         return [
-            new Channel('tickets'),
+            new PrivateChannel('tickets'),
         ];
     }
 
@@ -36,11 +38,11 @@ class TicketEscalated implements ShouldBroadcastNow
         $this->ticket->loadMissing('device');
 
         return [
-            'id'             => $this->ticket->id,
-            'tracking_code'  => $this->ticket->tracking_code,
-            'asset_tag'      => $this->ticket->device?->asset_tag ?? 'Unknown PC',
-            'location'       => $this->ticket->device?->location ?? '',
-            'priority'       => $this->ticket->priority,
+            'id' => $this->ticket->id,
+            'tracking_code' => $this->ticket->tracking_code,
+            'asset_tag' => $this->ticket->device?->asset_tag ?? 'Unknown PC',
+            'location' => $this->ticket->device?->location ?? '',
+            'priority' => $this->ticket->priority,
             'reported_issue' => $this->ticket->reported_issue ?? 'New support request escalated.',
         ];
     }

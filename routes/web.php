@@ -2,10 +2,10 @@
 
 use App\Livewire\Mobile\RepairHistory;
 use App\Livewire\Mobile\ScanLanding;
+use App\Livewire\Mobile\TrackTicket;
 use App\Livewire\Mobile\TriageChat;
 use App\Models\Device;
 use Illuminate\Support\Facades\Route;
-use App\Livewire\Mobile\TrackTicket;
 
 Route::view('/', 'welcome')->name('home');
 
@@ -18,7 +18,7 @@ if (app()->isLocal() || config('app.demo_portal')) {
     })->name('mobile.demo');
 }
 
-Route::get('/scan/{nfc_uid}', ScanLanding::class)->name('mobile.scan');
-Route::get('/chat/{nfc_uid}', TriageChat::class)->name('mobile.chat');
-Route::get('/history/{nfc_uid}', RepairHistory::class)->name('mobile.history');
-Route::get('/track/{tracking_code}', TrackTicket::class)->name('mobile.track');
+Route::get('/scan/{nfc_uid}', ScanLanding::class)->middleware('throttle:60,1')->name('mobile.scan');
+Route::get('/chat/{nfc_uid}', TriageChat::class)->middleware('throttle:60,1')->name('mobile.chat');
+Route::get('/history/{nfc_uid}', RepairHistory::class)->middleware('throttle:60,1')->name('mobile.history');
+Route::get('/track/{tracking_code}', TrackTicket::class)->middleware('throttle:60,1')->name('mobile.track');

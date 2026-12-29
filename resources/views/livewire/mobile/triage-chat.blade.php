@@ -195,11 +195,15 @@
             @endif
 
             <!-- 3.3 Composer Bar -->
+            @error('messageInput')
+                <p class="relative z-10 px-4 pb-2 text-xs font-semibold text-[#AC0000]">{{ $message }}</p>
+            @enderror
             <form wire:submit="sendMessage" class="relative z-10 flex h-[88px] shrink-0 items-center bg-[#437F97] px-4">
                 <div class="flex h-[46px] w-full items-center rounded-[10px] border-2 border-[#437F97] bg-white pl-4 pr-2">
                     <input type="text"
                            wire:model="messageInput"
-                           placeholder="Write a message."
+                           maxlength="{{ \App\Livewire\Mobile\TriageChat::MAX_MESSAGE_LENGTH }}"
+                           placeholder="{{ $ticket ? 'Message the technician…' : 'Write a message.' }}"
                            class="w-full bg-transparent text-sm text-[#12263A] placeholder:text-[#64748B] focus:outline-none">
                     <button type="submit"
                             aria-label="Send"
@@ -229,15 +233,19 @@
                         <label class="block text-xs font-semibold text-[#E2E8F0]">Your Name</label>
                         <input type="text"
                                wire:model="reporterName"
+                               maxlength="100"
                                placeholder="e.g. Juan Dela Cruz"
                                class="mt-1 h-9 w-full rounded-lg border-2 border-[#437F97] bg-white px-3 text-sm text-[#12263A] focus:outline-none">
+                        @error('reporterName') <p class="mt-1 text-[11px] font-semibold text-[#AC0000]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-[#E2E8F0]">Email or Contact (Optional)</label>
                         <input type="text"
                                wire:model="reporterContact"
+                               maxlength="100"
                                placeholder="e.g. juan@email.com or Seat 14"
                                class="mt-1 h-9 w-full rounded-lg border-2 border-[#437F97] bg-white px-3 text-sm text-[#12263A] focus:outline-none">
+                        @error('reporterContact') <p class="mt-1 text-[11px] font-semibold text-[#AC0000]">{{ $message }}</p> @enderror
                     </div>
                 </div>
 

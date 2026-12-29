@@ -15,7 +15,7 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'demo_portal' => (bool) env('ENABLE_DEMO_PORTAL', true),
+    'demo_portal' => (bool) env('ENABLE_DEMO_PORTAL', false),
 
     'ticket_sla_minutes' => (int) env('TICKET_SLA_MINUTES', 60),
 
@@ -69,7 +69,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Manila'),
 
     /*
     |--------------------------------------------------------------------------

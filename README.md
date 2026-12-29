@@ -29,11 +29,11 @@
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | Laravel 13 + Livewire 3 |
-| Styling | Tailwind CSS |
-| Admin Panel | Filament PHP 3 |
+| Framework | Laravel 13 + Livewire 4 |
+| Styling | Tailwind CSS 4 (Vite) |
+| Admin Panel | Filament PHP 5 |
 | Database | PostgreSQL 17 via Supabase |
-| AI Integration | Google Gemini 1.5 Flash |
+| AI Integration | Google Gemini (`gemini-3.1-flash-lite`) |
 | WebSockets | Laravel Reverb |
 | Auth | Laravel built-in |
 
@@ -90,6 +90,14 @@ DB_USERNAME=postgres.cjwwglxrvijnhxqnvvvi
 DB_PASSWORD=<ask Joshua>
 ```
 
+Also set (see `.env.example`):
+
+```ini
+APP_TIMEZONE=Asia/Manila
+ENABLE_DEMO_PORTAL=false   # true only for local demos — exposes /demo with every device + NFC UID
+GEMINI_API_KEY=            # optional; AI triage falls back to keyword rules when empty
+```
+
 > ⚠️ **Never commit the `.env` file to GitHub.** It is already in `.gitignore`.
 
 ---
@@ -112,17 +120,24 @@ npm install
 
 ## Running the App
 
-You need **two** Git Bash windows open at the same time:
+Laravel Herd serves this folder at **http://fish.test** (the host file entry is added automatically when the folder is inside `~/Herd` / `D:\Herd`).
 
 ```bash
-# Window 1 — PHP backend server
-php artisan serve
+# Build the frontend once (required — Laravel needs public/build/manifest.json)
+npm install
+npm run build
 
-# Window 2 — Tailwind CSS compiler
-npm run dev
+# Optional: live dev stack (Reverb + PHP server + queue + Vite hot reload)
+composer dev
+# or the plain fallback: php artisan serve  +  npm run dev
 ```
 
-Open your browser and go to: **http://127.0.0.1:8000**
+Open **http://fish.test** (or http://127.0.0.1:8000 if you used `php artisan serve`).
+
+> The `/demo` page (lists every device + NFC UID) is only available when `ENABLE_DEMO_PORTAL=true` or the app is running locally (`APP_ENV=local`).
+
+### Deploy notes
+The `Dockerfile` + `docker/` folder (nginx + php-fpm + supervisor + Reverb) is used by the Render/blitz.cloud deployment; it runs `migrate --force`-ready caches on start. Don't run `migrate:fresh` or `db:seed` against the shared Supabase database.
 
 ---
 
