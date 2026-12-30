@@ -23,9 +23,9 @@ class DemoSeeder extends Seeder
     {
         // ---------- users ----------
         $admin = $this->user('admin@fish.test', 'admin', 'Esse Lemon Arcibal', 'admin');
-        $john  = $this->user('tech@fish.test', 'jdoe', 'Zack Rafael', 'technician', '09170000000');
-        $jane  = $this->user('jane@fish.test', 'jprentis', 'Jane Prentis', 'technician');
-        $gwen  = $this->user('gwen@fish.test', 'gbouchard', 'Gwen Bouchard', 'technician');
+        $john = $this->user('tech@fish.test', 'jdoe', 'Zack Rafael', 'technician', '09170000000');
+        $jane = $this->user('jane@fish.test', 'jprentis', 'Jane Prentis', 'technician');
+        $gwen = $this->user('gwen@fish.test', 'gbouchard', 'Gwen Bouchard', 'technician');
         $this->user('johnathan@fish.test', 'jsimms', 'Johnathan Simms', 'technician');
         $this->user('martin@fish.test', 'mblackwood', 'Martin Blackwood', 'technician');
 
@@ -54,17 +54,18 @@ class DemoSeeder extends Seeder
         ])->mapWithKeys(fn ($d) => [$d[0] => Device::firstOrCreate(
             ['asset_tag' => $d[0]],
             [
-                'nfc_tag_uid'    => strtoupper(bin2hex(random_bytes(7))),
-                'device_type'    => $d[1],
-                'location'       => $d[2],
-                'nfc_status'     => $d[3],
+                'nfc_tag_uid' => strtoupper(bin2hex(random_bytes(7))),
+                'device_type' => $d[1],
+                'location' => $d[2],
+                'nfc_status' => $d[3],
                 'specifications' => $specs(),
-                'status'         => 'operational',
+                'status' => 'operational',
             ],
         )]);
 
         if (Ticket::exists()) {
             $this->command?->info('Tickets already seeded - skipping ticket data.');
+
             return;
         }
 
@@ -90,7 +91,7 @@ class DemoSeeder extends Seeder
         ] as [$tag, $category, $action, $part, $tech]) {
             $ticket = $this->ticket($devices[$tag], 'under_repair', 'medium', $tech, $category, $category, 1440);
             $log = $ticket->openDraftLog($tech);
-            $log->update(['action_taken' => $action, 'resolution_notes' => $action . '; verified working.']);
+            $log->update(['action_taken' => $action, 'resolution_notes' => $action.'; verified working.']);
             $log->partUsages()->create(['spare_part_id' => $parts[$part]->id, 'quantity' => 1]);
             $log->closeAndResolve($tech);
         }
@@ -120,19 +121,19 @@ class DemoSeeder extends Seeder
         $device->update(['status' => 'under_maintenance']);
 
         $ticket = Ticket::create([
-            'device_id'              => $device->id,
+            'device_id' => $device->id,
             'assigned_technician_id' => $tech?->id,
-            'reported_by_name'       => 'Juan Dela Cruz',
-            'reported_by_contact'    => '09171234567',
-            'category'               => $category,
-            'reported_issue'         => $issue,
-            'status'                 => $status,
-            'priority'               => $priority,
-            'claimed_at'             => $tech ? now()->subMinutes(max($minutesAgo - 5, 1)) : null,
-            'ai_summary'             => "User on {$device->asset_tag} reported: {$issue}. Basic checks did not restore normal operation; escalated for hardware inspection.",
-            'ai_diagnosis'           => [
-                'symptoms'        => $issue,
-                'fixes_tried'     => 'Restarted the unit and re-checked cables and settings.',
+            'reported_by_name' => 'Juan Dela Cruz',
+            'reported_by_contact' => '09171234567',
+            'category' => $category,
+            'reported_issue' => $issue,
+            'status' => $status,
+            'priority' => $priority,
+            'claimed_at' => $tech ? now()->subMinutes(max($minutesAgo - 5, 1)) : null,
+            'ai_summary' => "User on {$device->asset_tag} reported: {$issue}. Basic checks did not restore normal operation; escalated for hardware inspection.",
+            'ai_diagnosis' => [
+                'symptoms' => $issue,
+                'fixes_tried' => 'Restarted the unit and re-checked cables and settings.',
                 'suspected_cause' => 'Possible failing hardware component; physical inspection needed.',
             ],
         ]);
@@ -144,7 +145,7 @@ class DemoSeeder extends Seeder
             'ticket_id' => $ticket->id, 'outcome' => 'escalated', 'ended_at' => now(),
         ]);
         foreach ([['user', $issue], ['ai', 'Please try these safe checks: reseat cables, confirm power and settings.'],
-                  ['user', 'Still nothing.'], ['ai', "I'll send this to a technician."]] as [$sender, $text]) {
+            ['user', 'Still nothing.'], ['ai', "I'll send this to a technician."]] as [$sender, $text]) {
             ChatMessage::create([
                 'device_id' => $device->id, 'ticket_id' => $ticket->id,
                 'session_token' => $session->session_token, 'sender' => $sender, 'message' => $text,

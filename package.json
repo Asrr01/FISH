@@ -4,7 +4,9 @@
     "type": "module",
     "scripts": {
         "build": "vp build",
-        "dev": "vp dev"
+        "dev": "vp dev",
+        "format:frontend": "prettier --write \"resources/js/**/*.js\" \"resources/css/**/*.css\"",
+        "format:frontend:check": "prettier --check \"resources/js/**/*.js\" \"resources/css/**/*.css\""
     },
     "dependencies": {
         "concurrently": "^10.0.3",
@@ -24,6 +26,7 @@
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
         "laravel-echo": "^2.6.3",
+        "prettier": "^3.10.3",
         "pusher-js": "^8.6.0",
         "tailwindcss": "^4.3.5"
     }

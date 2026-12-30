@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class TicketResource extends Resource
 {
@@ -39,7 +40,13 @@ class TicketResource extends Resource
 
         return $hasUrgent ? 'danger' : 'warning';
     }
-    
+
+    /** Pre-load relations used by table/infolist columns (avoids N+1 queries). */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with(['device', 'technician']);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return TicketForm::configure($schema);

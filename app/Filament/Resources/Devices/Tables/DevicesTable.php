@@ -2,17 +2,17 @@
 
 namespace App\Filament\Resources\Devices\Tables;
 
+use App\Models\Device;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use App\Models\Device;
-use Filament\Actions\Action;
-use Filament\Notifications\Notification;
 
 class DevicesTable
 {
@@ -42,14 +42,14 @@ class DevicesTable
                     ->label('NFC State')
                     ->badge()
                     ->formatStateUsing(fn (string $state) => match ($state) {
-                        'locked'  => 'Locked',
+                        'locked' => 'Locked',
                         'written' => 'Written',
-                        default   => 'Unwritten',
+                        default => 'Unwritten',
                     })
                     ->color(fn (string $state) => match ($state) {
-                        'locked'  => 'success',
+                        'locked' => 'success',
                         'written' => 'info',
-                        default   => 'gray',
+                        default => 'gray',
                     }),
                 TextColumn::make('nfc_url')
                     ->label('NFC Payload URL')
@@ -62,22 +62,22 @@ class DevicesTable
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (string $state) => match ($state) {
-                        'operational'       => 'Operational',
+                        'operational' => 'Operational',
                         'under_maintenance' => 'Under Repair',
-                        'decommissioned'    => 'Decommissioned',
-                        default             => ucfirst($state),
+                        'decommissioned' => 'Decommissioned',
+                        default => ucfirst($state),
                     })
                     ->icon(fn (string $state) => match ($state) {
-                        'operational'       => 'heroicon-m-check-circle',
+                        'operational' => 'heroicon-m-check-circle',
                         'under_maintenance' => 'heroicon-m-wrench',
-                        'decommissioned'    => 'heroicon-m-exclamation-circle',
-                        default             => null,
+                        'decommissioned' => 'heroicon-m-exclamation-circle',
+                        default => null,
                     })
                     ->color(fn (string $state) => match ($state) {
-                        'operational'       => 'success',
+                        'operational' => 'success',
                         'under_maintenance' => 'warning',
-                        'decommissioned'    => 'danger',
-                        default             => 'gray',
+                        'decommissioned' => 'danger',
+                        default => 'gray',
                     })
                     ->sortable(),
                 TextColumn::make('updated_at')
@@ -97,7 +97,7 @@ class DevicesTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                 ViewAction::make(),
+                ViewAction::make(),
                 EditAction::make(),
                 Action::make('markWritten')
                     ->label('Mark Tag Written')
@@ -105,25 +105,25 @@ class DevicesTable
                     ->color('info')
                     ->visible(fn (Device $record) => $record->nfc_status === 'unwritten')
                     ->requiresConfirmation()
-                    ->modalDescription(fn (Device $record) => 'Confirm the sticker now contains: ' . route('mobile.scan', $record->nfc_tag_uid))
+                    ->modalDescription(fn (Device $record) => 'Confirm the sticker now contains: '.route('mobile.scan', $record->nfc_tag_uid))
                     ->action(function (Device $record) {
                         $record->update(['nfc_status' => 'written']);
                         Notification::make()->title("{$record->asset_tag} NFC tag marked as written")->success()->send();
-             }),
-             Action::make('qrCode')
-                 ->label('QR Label')
-                 ->icon('heroicon-o-qr-code')
-                 ->color('gray')
-                 ->modalHeading(fn (Device $record) => "QR Fallback — {$record->asset_tag}")
-                 ->modalSubmitAction(false)
-                 ->modalCancelActionLabel('Close')
-                 ->modalContent(fn (Device $record) => view('filament.device-qr', ['record' => $record])),
-         ])
+                    }),
+                Action::make('qrCode')
+                    ->label('QR Label')
+                    ->icon('heroicon-o-qr-code')
+                    ->color('gray')
+                    ->modalHeading(fn (Device $record) => "QR Fallback — {$record->asset_tag}")
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Close')
+                    ->modalContent(fn (Device $record) => view('filament.device-qr', ['record' => $record])),
+            ])
             ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
-                ]),
+                       BulkActionGroup::make([
+                           DeleteBulkAction::make(),
+                           RestoreBulkAction::make(),
+                       ]),
             ]);
     }
 }

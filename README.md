@@ -141,6 +141,21 @@ The `Dockerfile` + `docker/` folder (nginx + php-fpm + supervisor + Reverb) is u
 
 ---
 
+## Coding Conventions
+
+| Area | Tool / rule | Command |
+|------|-------------|---------|
+| PHP formatting | Laravel Pint (`pint.json`, laravel preset) | `composer format` / `composer format:check` |
+| PHP types | Larastan/PHPStan level 7 (memory limit 1G) | `composer types:check` |
+| JS / CSS / JSON | Prettier (`.prettierrc.json`) | `npm run format:frontend` / `npm run format:frontend:check` |
+| Blade | No auto-formatter — keep edits minimal to avoid noisy diffs | — |
+| Naming | PascalCase classes, camelCase methods, kebab-case Blade folders, `Schema`/`Table`/`Page` classes per Filament resource | — |
+| Tests | Pest, `tests/Feature` for HTTP/Livewire, `tests/Unit` for pure logic | `php artisan test` |
+
+Before pushing: `composer test` (runs format check + type check + tests) and `npm run format:frontend:check`.
+
+---
+
 ## Git Branching Workflow
 
 > ⚠️ **The `main` branch is protected.** You cannot push to it directly. All changes go through Pull Requests.

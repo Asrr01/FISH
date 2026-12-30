@@ -26,7 +26,7 @@ class TrackTicket extends Component
         $currentIndex = array_search($this->ticket->status, array_keys($steps), true);
 
         return view('livewire.mobile.track-ticket', [
-            'steps'        => $steps,
+            'steps' => $steps,
             'currentIndex' => $currentIndex === false ? -1 : $currentIndex,
         ])->title("F.I.S.H. - Track {$this->ticket->tracking_code}");
     }

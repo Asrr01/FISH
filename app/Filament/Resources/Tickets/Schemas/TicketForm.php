@@ -40,30 +40,30 @@ class TicketForm
 
                         Select::make('category')
                             ->options([
-                                'Display / Monitor'   => 'Display / Monitor',
+                                'Display / Monitor' => 'Display / Monitor',
                                 'Audio / Peripherals' => 'Audio / Peripherals',
-                                'Network / Internet'  => 'Network / Internet',
-                                'System / OS'         => 'System / OS',
-                                'General Hardware'    => 'General Hardware',
+                                'Network / Internet' => 'Network / Internet',
+                                'System / OS' => 'System / OS',
+                                'General Hardware' => 'General Hardware',
                             ])
                             ->searchable(),
 
                         Select::make('status')
                             ->options([
-                                'open'         => 'Open',
-                                'claimed'      => 'Claimed',
+                                'open' => 'Open',
+                                'claimed' => 'Claimed',
                                 'under_repair' => 'Under Repair',
-                                'resolved'     => 'Resolved',
-                                'cancelled'    => 'Cancelled',
+                                'resolved' => 'Resolved',
+                                'cancelled' => 'Cancelled',
                             ])
                             ->default('open')
                             ->required(),
 
                         Select::make('priority')
                             ->options([
-                                'low'      => 'Low (Normal)',
-                                'medium'   => 'Medium (Normal)',
-                                'high'     => 'High',
+                                'low' => 'Low (Normal)',
+                                'medium' => 'Medium (Normal)',
+                                'high' => 'High',
                                 'critical' => 'Critical (Urgent)',
                             ])
                             ->default('medium')

@@ -75,7 +75,7 @@ class GeminiService
             ])->values()->all();
 
         $response = Http::withHeaders($this->headers())
-            ->timeout(20)
+            ->timeout(10)
             ->post($this->endpoint(), [
                 'system_instruction' => ['parts' => [['text' => $systemPrompt]]],
                 'contents' => $contents,
@@ -119,8 +119,8 @@ class GeminiService
 
         try {
             $response = Http::withHeaders($this->headers())
-                ->timeout(20)
-                ->retry(2, 200, throw: false)
+                ->timeout(8)
+                ->retry(2, 150, throw: false)
                 ->post($this->endpoint(), [
                     'contents' => [['role' => 'user', 'parts' => [['text' => $prompt]]]],
                     'generationConfig' => [

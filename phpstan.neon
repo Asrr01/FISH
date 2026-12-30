@@ -11,3 +11,6 @@ parameters:
         - routes/
 
     level: 7
+
+    # Laravel PHPDocs model nullable relations; treat them as uncertain (less noise).
+    treatPhpDocTypesAsCertain: false

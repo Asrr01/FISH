@@ -32,10 +32,10 @@ class DeviceForm
                         Select::make('device_type')
                             ->label('Device Type')
                             ->options([
-                                'Desktop'         => 'Desktop PC',
+                                'Desktop' => 'Desktop PC',
                                 'Network Printer' => 'Network Printer',
-                                'Network Switch'  => 'Network Switch',
-                                'Server'          => 'Server',
+                                'Network Switch' => 'Network Switch',
+                                'Server' => 'Server',
                             ])
                             ->default('Desktop')
                             ->required(),
@@ -47,9 +47,9 @@ class DeviceForm
 
                         Select::make('status')
                             ->options([
-                                'operational'       => 'Operational',
+                                'operational' => 'Operational',
                                 'under_maintenance' => 'Under Maintenance',
-                                'decommissioned'    => 'Decommissioned',
+                                'decommissioned' => 'Decommissioned',
                             ])
                             ->default('operational')
                             ->required(),
@@ -58,8 +58,8 @@ class DeviceForm
                             ->label('NFC Sticker Status')
                             ->options([
                                 'unwritten' => 'Not Written',
-                                'written'   => 'Written',
-                                'locked'    => 'Locked (Read-Only)',
+                                'written' => 'Written',
+                                'locked' => 'Locked (Read-Only)',
                             ])
                             ->default('unwritten')
                             ->required(),

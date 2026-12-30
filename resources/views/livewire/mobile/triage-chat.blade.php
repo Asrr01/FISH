@@ -1,5 +1,5 @@
 <div class="relative flex min-h-dvh flex-col bg-[#D7EBF4]"
-     @if($ticket) wire:poll.5s="refreshTicketStatus" @endif>
+     @if($ticket) wire:poll.10s="refreshTicketStatus" @endif>
 
     <!-- 3.2 Chat Header -->
     <header class="flex h-[84px] shrink-0 items-center gap-3 bg-[#437F97] px-3 text-white">

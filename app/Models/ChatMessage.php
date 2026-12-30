@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * FISH ChatMessage Model — AI Diagnostic Conversation History
@@ -14,14 +15,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * (see ChatSession) and linked to a `ticket_id` once the user escalates.
  * Messages are updated once (to attach ticket_id), so this model is NOT immutable.
  *
- * @property string      $id
- * @property string      $device_id
+ * @property string $id
+ * @property string $device_id
  * @property string|null $ticket_id
- * @property string      $session_token
- * @property string      $sender   'user' | 'ai' | 'technician'
- * @property string      $message
- * @property \Illuminate\Support\Carbon $created_at
- *
+ * @property string $session_token
+ * @property string $sender 'user' | 'ai' | 'technician'
+ * @property string $message
+ * @property Carbon $created_at
  * @property-read Device           $device
  * @property-read Ticket|null      $ticket
  * @property-read ChatSession|null $chatSession
@@ -31,6 +31,7 @@ class ChatMessage extends Model
     use HasFactory, HasUuids;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     /** created_at is filled by the database default. */

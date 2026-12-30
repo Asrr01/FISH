@@ -10,6 +10,7 @@ use Livewire\Component;
 class ScanLanding extends Component
 {
     public string $nfcUid;
+
     public ?Device $device = null;
 
     public function mount(string $nfc_uid): void

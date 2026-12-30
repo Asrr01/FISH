@@ -11,7 +11,6 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -44,7 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 // Figma: default #437F97, hover #2C5A6C, active nav #639BB6
                 'primary' => [
-                    50  => '#EAF4F9',
+                    50 => '#EAF4F9',
                     100 => '#D5E8F0',
                     200 => '#B3D3E2',
                     300 => '#8DBBD1',
@@ -58,7 +57,7 @@ class AdminPanelProvider extends PanelProvider
                 ],
                 // Cool blue-grey neutrals: 50 = Figma page background
                 'gray' => [
-                    50  => '#EAF4F9', // Figma page background
+                    50 => '#EAF4F9', // Figma page background
                     100 => '#DDEBF3', // Figma card background
                     200 => '#D7EBF4', // Figma card background hover
                     300 => '#A9C6D8', // Figma card border
@@ -92,32 +91,32 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::HEAD_END,
                 fn () => new HtmlString(
                     '<link rel="preconnect" href="https://fonts.bunny.net">'
-                    . '<link rel="stylesheet" href="https://fonts.bunny.net/css?family=lexend:500,600,700&display=swap">'
+                    .'<link rel="stylesheet" href="https://fonts.bunny.net/css?family=lexend:500,600,700&display=swap">'
                 ),
             )
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('filament.user-label'),   // "John Doe, Technician"
             )
-             ->renderHook(
+            ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn () => view('filament.reverb-listener'),
-         )
+            )
 
             ->middleware([
-                EncryptCookies::class,
-                AddQueuedCookiesToResponse::class,
-                StartSession::class,
-                AuthenticateSession::class,
-                ShareErrorsFromSession::class,
-                PreventRequestForgery::class,
-                SubstituteBindings::class,
-                DisableBladeIconComponents::class,
-                DispatchServingFilamentEvent::class,
-            ])
+                   EncryptCookies::class,
+                   AddQueuedCookiesToResponse::class,
+                   StartSession::class,
+                   AuthenticateSession::class,
+                   ShareErrorsFromSession::class,
+                   PreventRequestForgery::class,
+                   SubstituteBindings::class,
+                   DisableBladeIconComponents::class,
+                   DispatchServingFilamentEvent::class,
+               ])
             ->authMiddleware([
-                Authenticate::class,
-                TrackLastSeen::class,               // feeds "Online technicians"
-            ], isPersistent: true);
+                   Authenticate::class,
+                   TrackLastSeen::class,               // feeds "Online technicians"
+               ], isPersistent: true);
     }
 }

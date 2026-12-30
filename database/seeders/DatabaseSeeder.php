@@ -16,9 +16,9 @@ class DatabaseSeeder extends Seeder
             ['username' => 'admin'],
             [
                 'full_name' => 'F.I.S.H. Admin',
-                'email'     => 'admin@fish.test',
-                'password'  => Hash::make('password'),
-                'role'      => 'admin',
+                'email' => 'admin@fish.test',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
             ]
         );
 
@@ -26,9 +26,9 @@ class DatabaseSeeder extends Seeder
             ['username' => 'tech1'],
             [
                 'full_name' => 'Alex Rivera',
-                'email'     => 'tech1@fish.test',
-                'password'  => Hash::make('password'),
-                'role'      => 'technician',
+                'email' => 'tech1@fish.test',
+                'password' => Hash::make('password'),
+                'role' => 'technician',
             ]
         );
 
@@ -49,16 +49,16 @@ class DatabaseSeeder extends Seeder
         Device::firstOrCreate(
             ['nfc_tag_uid' => '33844FCEE87BC1'],
             [
-                'asset_tag'      => 'PC-01',
-                'device_type'    => 'Desktop',
-                'location'       => 'Main Floor — Row A',
-                'nfc_status'     => 'written',
-                'status'         => 'operational',
+                'asset_tag' => 'PC-01',
+                'device_type' => 'Desktop',
+                'location' => 'Main Floor — Row A',
+                'nfc_status' => 'written',
+                'status' => 'operational',
                 'specifications' => [
                     'cpu' => 'Intel Core i5-12400F',
                     'ram' => '16GB DDR4',
                     'gpu' => 'RTX 3060 12GB',
-                    'os'  => 'Windows 11 Pro',
+                    'os' => 'Windows 11 Pro',
                 ],
             ]
         );

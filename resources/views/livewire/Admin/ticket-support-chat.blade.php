@@ -1,4 +1,4 @@
-<div wire:poll.4s class="rounded-xl border border-[#437F97]/40 bg-white shadow-sm overflow-hidden">
+<div wire:poll.10s class="rounded-xl border border-[#437F97]/40 bg-white shadow-sm overflow-hidden">
     {{-- Header --}}
     <div class="flex items-center justify-between border-b border-[#D7EBF4] bg-[#EAF4F9] px-5 py-3.5">
         <div>

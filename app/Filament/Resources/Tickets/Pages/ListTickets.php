@@ -33,6 +33,9 @@ class ListTickets extends ListRecords
 
                     return response()->streamDownload(function () use ($tickets): void {
                         $out = fopen('php://output', 'w');
+                        if ($out === false) {
+                            return;
+                        }
                         fwrite($out, "\xEF\xBB\xBF");
                         fputcsv($out, [
                             'Tracking Code', 'Workstation', 'Location', 'Category',
@@ -56,7 +59,7 @@ class ListTickets extends ListRecords
                         }
 
                         fclose($out);
-                    }, 'fish-tickets-' . now()->format('Y-m-d') . '.csv', [
+                    }, 'fish-tickets-'.now()->format('Y-m-d').'.csv', [
                         'Content-Type' => 'text/csv',
                     ]);
                 }),

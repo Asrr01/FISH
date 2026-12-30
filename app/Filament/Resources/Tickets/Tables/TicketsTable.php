@@ -2,20 +2,18 @@
 
 namespace App\Filament\Resources\Tickets\Tables;
 
+use App\Filament\Resources\MaintenanceLogs\MaintenanceLogResource;
 use App\Models\Ticket;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\TagsInput;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
-use App\Filament\Resources\MaintenanceLogs\MaintenanceLogResource;
 
 class TicketsTable
 {
@@ -27,18 +25,18 @@ class TicketsTable
                     ->badge()
                     ->formatStateUsing(fn (string $state) => match ($state) {
                         'critical' => 'Urgent',
-                        'high'     => 'High',
-                        default    => 'Normal',
+                        'high' => 'High',
+                        default => 'Normal',
                     })
                     ->icon(fn (string $state) => match ($state) {
                         'critical' => 'heroicon-m-exclamation-circle',
-                        'high'     => 'heroicon-m-exclamation-triangle',
-                        default    => 'heroicon-m-information-circle',
+                        'high' => 'heroicon-m-exclamation-triangle',
+                        default => 'heroicon-m-information-circle',
                     })
                     ->color(fn (string $state) => match ($state) {
                         'critical' => 'danger',
-                        'high'     => 'warning',
-                        default    => 'info',
+                        'high' => 'warning',
+                        default => 'info',
                     })
                     ->sortable(),
                 TextColumn::make('tracking_code')
@@ -61,17 +59,18 @@ class TicketsTable
                     ->badge()
                     ->formatStateUsing(fn (string $state) => str($state)->replace('_', ' ')->title())
                     ->icon(fn (string $state) => match ($state) {
-                        'claimed'      => 'heroicon-m-identification',
+                        'claimed' => 'heroicon-m-identification',
                         'under_repair' => 'heroicon-m-wrench',
-                        'resolved'     => 'heroicon-m-check-circle',
-                        default        => null,
+                        'resolved' => 'heroicon-m-check-circle',
+                        default => null,
                     })
                     ->color(fn (string $state) => match ($state) {
-                        'open'         => 'gray',
-                        'claimed'      => 'info',
+                        'open' => 'gray',
+                        'claimed' => 'info',
                         'under_repair' => 'info',
-                        'resolved'     => 'success',
-                        'cancelled'    => 'gray',
+                        'resolved' => 'success',
+                        'cancelled' => 'gray',
+                        default => 'gray',
                     })
                     ->sortable(),
                 TextColumn::make('technician.full_name')
@@ -110,20 +109,20 @@ class TicketsTable
                 SelectFilter::make('status')
                     ->multiple()
                     ->options([
-                        'open'         => 'Open',
-                        'claimed'      => 'Claimed',
+                        'open' => 'Open',
+                        'claimed' => 'Claimed',
                         'under_repair' => 'Under repair',
-                        'resolved'     => 'Resolved',
-                        'cancelled'    => 'Cancelled',
+                        'resolved' => 'Resolved',
+                        'cancelled' => 'Cancelled',
                     ]),
                 SelectFilter::make('priority')
-                ->multiple()
-                ->options([
-                    'low' => 'Low', 
-                    'medium' => 'Medium', 
-                    'high' => 'High', 
-                    'critical' => 'Critical',
-                ]),
+                    ->multiple()
+                    ->options([
+                        'low' => 'Low',
+                        'medium' => 'Medium',
+                        'high' => 'High',
+                        'critical' => 'Critical',
+                    ]),
                 TernaryFilter::make('unclaimed')
                     ->label('Unclaimed only')
                     ->queries(
@@ -139,80 +138,80 @@ class TicketsTable
                         blank: fn (Builder $q) => $q,
                     ),
             ])
-                     ->recordActions([
-             ViewAction::make(),
+            ->recordActions([
+                ViewAction::make(),
 
-             // open -> claimed (atomic via Ticket::claimFor)
-             Action::make('claim')
-                 ->label('Claim')
-                 ->icon('heroicon-o-hand-raised')
-                 ->color('info')
-                 ->visible(fn (Ticket $record) => $record->isOpen())
-                 ->requiresConfirmation()
-                 ->action(function (Ticket $record) {
-                     $claimed = $record->claimFor(auth()->user());
+                // open -> claimed (atomic via Ticket::claimFor)
+                Action::make('claim')
+                    ->label('Claim')
+                    ->icon('heroicon-o-hand-raised')
+                    ->color('info')
+                    ->visible(fn (Ticket $record) => $record->isOpen())
+                    ->requiresConfirmation()
+                    ->action(function (Ticket $record) {
+                        $claimed = $record->claimFor(auth()->user());
 
-                     $claimed
-                         ? Notification::make()->title('Ticket claimed')->success()->send()
-                         : Notification::make()->title('Already claimed by another technician')->warning()->send();
-                 }),
+                        $claimed
+                            ? Notification::make()->title('Ticket claimed')->success()->send()
+                            : Notification::make()->title('Already claimed by another technician')->warning()->send();
+                    }),
 
-             // claimed / under_repair -> open Draft Maintenance Log & redirect to it
-             Action::make('openRepairLog')
-                 ->label('Repair & Resolve')
-                 ->icon('heroicon-o-wrench-screwdriver')
-                 ->color('success')
-                 ->visible(fn (Ticket $record) => $record->isActive()
-                     && ($record->assigned_technician_id === auth()->id() || auth()->user()?->isAdmin()))
-                 ->action(function (Ticket $record) {
-                     $log = $record->openDraftLog(auth()->user());
+                // claimed / under_repair -> open Draft Maintenance Log & redirect to it
+                Action::make('openRepairLog')
+                    ->label('Repair & Resolve')
+                    ->icon('heroicon-o-wrench-screwdriver')
+                    ->color('success')
+                    ->visible(fn (Ticket $record) => $record->isActive()
+                        && ($record->assigned_technician_id === auth()->id() || auth()->user()?->isAdmin()))
+                    ->action(function (Ticket $record) {
+                        $log = $record->openDraftLog(auth()->user());
 
-                     return redirect(MaintenanceLogResource::getUrl('edit', ['record' => $log]));
-                 }),
+                        return redirect(MaintenanceLogResource::getUrl('edit', ['record' => $log]));
+                    }),
 
-             // claimed / under_repair -> release back to open
-             Action::make('release')
-                 ->label('Release')
-                 ->icon('heroicon-o-arrow-uturn-left')
-                 ->color('warning')
-                 ->requiresConfirmation()
-                 ->visible(fn (Ticket $record) => $record->isActive()
-                     && ($record->assigned_technician_id === auth()->id() || auth()->user()?->isAdmin()))
-                 ->action(function (Ticket $record) {
-                     $record->release(auth()->user())
-                         ? Notification::make()->title('Ticket released back to queue')->info()->send()
-                         : Notification::make()->title('Unable to release ticket')->warning()->send();
-                 }),
+                // claimed / under_repair -> release back to open
+                Action::make('release')
+                    ->label('Release')
+                    ->icon('heroicon-o-arrow-uturn-left')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->visible(fn (Ticket $record) => $record->isActive()
+                        && ($record->assigned_technician_id === auth()->id() || auth()->user()?->isAdmin()))
+                    ->action(function (Ticket $record) {
+                        $record->release(auth()->user())
+                            ? Notification::make()->title('Ticket released back to queue')->info()->send()
+                            : Notification::make()->title('Unable to release ticket')->warning()->send();
+                    }),
 
-             // Quick device status change without leaving /admin/tickets
-             Action::make('changeDeviceStatus')
-                 ->label('PC Status')
-                 ->icon('heroicon-o-computer-desktop')
-                 ->color('gray')
-                 ->visible(fn (Ticket $record) => $record->device !== null)
-                 ->fillForm(fn (Ticket $record): array => [
-                     'status' => $record->device?->status ?? 'operational',
-                 ])
-                 ->form([
-                     \Filament\Forms\Components\Select::make('status')
-                         ->label('Workstation Status')
-                         ->options([
-                             'operational'       => 'Operational',
-                             'under_maintenance' => 'Under Maintenance',
-                             'decommissioned'    => 'Decommissioned',
-                         ])
-                         ->required(),
-                 ])
-                 ->action(function (Ticket $record, array $data): void {
-                     $record->device?->update(['status' => $data['status']]);
+                // Quick device status change without leaving /admin/tickets
+                Action::make('changeDeviceStatus')
+                    ->label('PC Status')
+                    ->icon('heroicon-o-computer-desktop')
+                    ->color('gray')
+                    ->visible(fn (Ticket $record) => $record->device !== null)
+                    ->fillForm(fn (Ticket $record): array => [
+                        'status' => $record->device?->status ?? 'operational',
+                    ])
+                    ->form([
+                        Select::make('status')
+                            ->label('Workstation Status')
+                            ->options([
+                                'operational' => 'Operational',
+                                'under_maintenance' => 'Under Maintenance',
+                                'decommissioned' => 'Decommissioned',
+                            ])
+                            ->required(),
+                    ])
+                    ->action(function (Ticket $record, array $data): void {
+                        $record->device?->update(['status' => $data['status']]);
 
-                     Notification::make()
-                         ->title("{$record->device?->asset_tag} marked as " . str_replace('_', ' ', $data['status']))
-                         ->success()
-                         ->send();
-                 }),
+                        Notification::make()
+                            ->title("{$record->device?->asset_tag} marked as ".str_replace('_', ' ', $data['status']))
+                            ->success()
+                            ->send();
+                    }),
 
-             EditAction::make(),
-         ]);
+                EditAction::make(),
+            ]);
     }
 }
