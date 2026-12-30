@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * FISH MaintenanceLogPart — one row of a log's "Parts replaced" table (part + quantity).
@@ -13,9 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $maintenance_log_id
  * @property string $spare_part_id
- * @property int    $quantity
- * @property \Illuminate\Support\Carbon $created_at
- *
+ * @property int $quantity
+ * @property Carbon $created_at
  * @property-read MaintenanceLog $maintenanceLog
  * @property-read SparePart      $sparePart
  */
@@ -26,6 +26,7 @@ class MaintenanceLogPart extends Model
     protected $table = 'maintenance_log_parts';
 
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     /** created_at is filled by the database default. */
@@ -40,7 +41,7 @@ class MaintenanceLogPart extends Model
     protected function casts(): array
     {
         return [
-            'quantity'   => 'integer',
+            'quantity' => 'integer',
             'created_at' => 'datetime',
         ];
     }

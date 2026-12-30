@@ -11,6 +11,7 @@ use Livewire\Component;
 class TicketSupportChat extends Component
 {
     public Ticket $record;
+
     public string $replyMessage = '';
 
     public function sendReply(): void
@@ -30,19 +31,19 @@ class TicketSupportChat extends Component
             $sessionToken = (string) Str::uuid();
             ChatSession::create([
                 'session_token' => $sessionToken,
-                'device_id'     => $this->record->device_id,
-                'ticket_id'     => $this->record->id,
-                'outcome'       => 'escalated',
-                'ended_at'      => now(),
+                'device_id' => $this->record->device_id,
+                'ticket_id' => $this->record->id,
+                'outcome' => 'escalated',
+                'ended_at' => now(),
             ]);
         }
 
         ChatMessage::create([
-            'device_id'     => $this->record->device_id,
-            'ticket_id'     => $this->record->id,
+            'device_id' => $this->record->device_id,
+            'ticket_id' => $this->record->id,
             'session_token' => $sessionToken,
-            'sender'        => 'technician',
-            'message'       => $text,
+            'sender' => 'technician',
+            'message' => $text,
         ]);
     }
 

@@ -26,6 +26,9 @@ class ListMaintenanceLogs extends ListRecords
 
                     return response()->streamDownload(function () use ($logs): void {
                         $out = fopen('php://output', 'w');
+                        if ($out === false) {
+                            return;
+                        }
                         fwrite($out, "\xEF\xBB\xBF");
                         fputcsv($out, [
                             'Log Number', 'Workstation', 'Ticket', 'Technician',
@@ -49,7 +52,7 @@ class ListMaintenanceLogs extends ListRecords
                         }
 
                         fclose($out);
-                    }, 'fish-maintenance-logs-' . now()->format('Y-m-d') . '.csv', [
+                    }, 'fish-maintenance-logs-'.now()->format('Y-m-d').'.csv', [
                         'Content-Type' => 'text/csv',
                     ]);
                 }),

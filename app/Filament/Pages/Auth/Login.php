@@ -46,7 +46,7 @@ class Login extends BaseLogin
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
         return [
-            $field     => $login,
+            $field => $login,
             'password' => $data['password'] ?? '',
         ];
     }

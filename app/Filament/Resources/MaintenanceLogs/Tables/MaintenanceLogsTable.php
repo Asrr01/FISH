@@ -45,14 +45,14 @@ class MaintenanceLogsTable
                     ->badge()
                     ->formatStateUsing(fn (string $state) => ucfirst($state))
                     ->icon(fn (string $state) => match ($state) {
-                        'draft'  => 'heroicon-m-pencil-square',
+                        'draft' => 'heroicon-m-pencil-square',
                         'closed' => 'heroicon-m-lock-closed',
-                        default  => null,
+                        default => null,
                     })
                     ->color(fn (string $state) => match ($state) {
-                        'draft'  => 'warning',
+                        'draft' => 'warning',
                         'closed' => 'success',
-                        default  => 'gray',
+                        default => 'gray',
                     })
                     ->sortable(),
             ])
@@ -60,7 +60,7 @@ class MaintenanceLogsTable
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        'draft'  => 'Draft',
+                        'draft' => 'Draft',
                         'closed' => 'Closed (Frozen)',
                     ]),
             ])

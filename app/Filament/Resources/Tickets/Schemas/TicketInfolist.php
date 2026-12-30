@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\Tickets\Schemas;
 
-use App\Models\Ticket;
 use App\Livewire\Admin\TicketSupportChat;
-use Filament\Schemas\Components\Livewire;
+use App\Models\Ticket;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -26,22 +26,22 @@ class TicketInfolist
                             ->badge()
                             ->formatStateUsing(fn (string $state) => str($state)->replace('_', ' ')->title())
                             ->color(fn (string $state) => match ($state) {
-                                'resolved'                 => 'success',
-                                'claimed', 'under_repair'  => 'info',
-                                default                    => 'gray',
+                                'resolved' => 'success',
+                                'claimed', 'under_repair' => 'info',
+                                default => 'gray',
                             }),
 
                         TextEntry::make('priority')
                             ->badge()
                             ->formatStateUsing(fn (string $state) => match ($state) {
                                 'critical' => 'Urgent',
-                                'high'     => 'High',
-                                default    => 'Normal',
+                                'high' => 'High',
+                                default => 'Normal',
                             })
                             ->color(fn (string $state) => match ($state) {
                                 'critical' => 'danger',
-                                'high'     => 'warning',
-                                default    => 'info',
+                                'high' => 'warning',
+                                default => 'info',
                             }),
 
                         TextEntry::make('device.asset_tag')

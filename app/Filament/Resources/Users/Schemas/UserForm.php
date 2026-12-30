@@ -33,7 +33,7 @@ class UserForm
                 Select::make('role')
                     ->options([
                         'technician' => 'Technician',
-                        'admin'      => 'Admin',
+                        'admin' => 'Admin',
                     ])
                     ->default('technician')
                     ->required(),

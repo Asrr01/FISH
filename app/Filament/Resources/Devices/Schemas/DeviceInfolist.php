@@ -11,7 +11,7 @@ class DeviceInfolist
     public static function configure(Schema $schema): Schema
     {
         return $schema
-                        ->components([
+            ->components([
                 TextEntry::make('asset_tag')
                     ->label('Asset Tag')
                     ->weight('bold'),

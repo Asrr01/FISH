@@ -3,8 +3,8 @@
 namespace App\Events;
 
 use App\Models\Ticket;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -19,12 +19,14 @@ class TicketUpdated implements ShouldBroadcastNow
     }
 
     /**
-     * @return array<int, Channel>
+     * Private: customers track by polling, staff are the only authorised listeners.
+     *
+     * @return array<int, PrivateChannel>
      */
     public function broadcastOn(): array
     {
         return [
-            new Channel("ticket.{$this->ticket->tracking_code}"),
+            new PrivateChannel("ticket.{$this->ticket->tracking_code}"),
         ];
     }
 
@@ -35,8 +37,8 @@ class TicketUpdated implements ShouldBroadcastNow
     {
         return [
             'tracking_code' => $this->ticket->tracking_code,
-            'status'        => $this->ticket->status,
-            'priority'      => $this->ticket->priority,
+            'status' => $this->ticket->status,
+            'priority' => $this->ticket->priority,
         ];
     }
 }

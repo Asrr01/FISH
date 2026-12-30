@@ -5,9 +5,10 @@ window.Pusher = Pusher;
 
 const isLocalHost = ['localhost', '127.0.0.1', 'fish.test'].includes(window.location.hostname);
 const envHost = import.meta.env.VITE_REVERB_HOST;
-const wsHost = (!isLocalHost && (!envHost || envHost === 'localhost' || envHost === '127.0.0.1'))
-    ? window.location.hostname
-    : (envHost || window.location.hostname);
+const wsHost =
+    !isLocalHost && (!envHost || envHost === 'localhost' || envHost === '127.0.0.1')
+        ? window.location.hostname
+        : envHost || window.location.hostname;
 
 const isHttps = window.location.protocol === 'https:';
 

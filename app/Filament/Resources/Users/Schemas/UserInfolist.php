@@ -10,7 +10,7 @@ class UserInfolist
     public static function configure(Schema $schema): Schema
     {
         return $schema
-                        ->components([
+            ->components([
                 TextEntry::make('full_name')
                     ->label('Full Name')
                     ->weight('bold'),

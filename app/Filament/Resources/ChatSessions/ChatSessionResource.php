@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class ChatSessionResource extends Resource
@@ -67,14 +68,14 @@ class ChatSessionResource extends Resource
                         TextEntry::make('sender')
                             ->badge()
                             ->formatStateUsing(fn (string $state) => match ($state) {
-                                'ai'         => 'F.I.S.H. AI',
+                                'ai' => 'F.I.S.H. AI',
                                 'technician' => 'Technician',
-                                default      => 'Customer',
+                                default => 'Customer',
                             })
                             ->color(fn (string $state) => match ($state) {
-                                'ai'         => 'gray',
+                                'ai' => 'gray',
                                 'technician' => 'success',
-                                default      => 'info',
+                                default => 'info',
                             }),
                         TextEntry::make('created_at')->label('Time')->dateTime('M d, g:i A'),
                         TextEntry::make('message')->hiddenLabel()->columnSpanFull(),
@@ -83,6 +84,12 @@ class ChatSessionResource extends Resource
                     ->columnSpanFull(),
             ])
             ->columns(3);
+    }
+
+    /** Pre-load relations used by table/infolist entries (avoids N+1 queries). */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with(['device', 'ticket']);
     }
 
     public static function table(Table $table): Table
@@ -102,9 +109,9 @@ class ChatSessionResource extends Resource
                     ->formatStateUsing(fn (string $state) => str($state)->replace('_', ' ')->title())
                     ->color(fn (string $state) => match ($state) {
                         'resolved_by_ai' => 'success',
-                        'escalated'      => 'warning',
-                        'abandoned'      => 'gray',
-                        default          => 'info',
+                        'escalated' => 'warning',
+                        'abandoned' => 'gray',
+                        default => 'info',
                     }),
                 TextColumn::make('ticket.tracking_code')
                     ->label('Ticket')
@@ -120,10 +127,10 @@ class ChatSessionResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('outcome')->options([
-                    'in_progress'    => 'In Progress',
+                    'in_progress' => 'In Progress',
                     'resolved_by_ai' => 'Resolved by AI',
-                    'escalated'      => 'Escalated',
-                    'abandoned'      => 'Abandoned',
+                    'escalated' => 'Escalated',
+                    'abandoned' => 'Abandoned',
                 ]),
             ])
             ->recordActions([

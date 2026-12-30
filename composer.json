@@ -53,6 +53,12 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "format": [
+            "pint --parallel"
+        ],
+        "format:check": [
+            "pint --parallel --test"
+        ],
         "lint": [
             "pint --parallel"
         ],
@@ -64,7 +70,7 @@
             "@test"
         ],
         "types:check": [
-            "phpstan analyse"
+            "phpstan analyse --memory-limit=1G"
         ],
         "test": [
             "@php artisan config:clear --ansi",

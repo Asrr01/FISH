@@ -21,7 +21,7 @@ class Dashboard extends BaseDashboard
         return 'Dashboard';
     }
 
-     #[On('ticket-escalated')]
+    #[On('ticket-escalated')]
     public function refreshOnEscalation(): void
     {
         // Triggers Livewire re-render of Dashboard stats & tickets
@@ -38,7 +38,7 @@ class Dashboard extends BaseDashboard
         $period = match (true) {
             $hour < 12 => 'Good morning',
             $hour < 18 => 'Good afternoon',
-            default    => 'Good evening',
+            default => 'Good evening',
         };
 
         $urgentOpen = Ticket::query()
@@ -83,13 +83,15 @@ class Dashboard extends BaseDashboard
             ->where('status', 'resolved')
             ->whereNotNull('resolved_at')
             ->whereNotNull('created_at')
-            ->get(['created_at', 'resolved_at'])
-            ->avg(fn (Ticket $t) => $t->created_at->diffInMinutes($t->resolved_at));
+            ->selectRaw('AVG(EXTRACT(EPOCH FROM (resolved_at - created_at)) / 60) as avg_minutes')
+            ->value('avg_minutes');
+
+        $resolvedMinutes = $resolvedMinutes === null ? null : (float) $resolvedMinutes;
 
         $avgResolutionLabel = match (true) {
             $resolvedMinutes === null => '—',
-            $resolvedMinutes < 60     => round($resolvedMinutes) . 'm',
-            default                   => floor($resolvedMinutes / 60) . 'h ' . round(fmod($resolvedMinutes, 60)) . 'm',
+            $resolvedMinutes < 60 => round($resolvedMinutes).'m',
+            default => floor($resolvedMinutes / 60).'h '.round(fmod($resolvedMinutes, 60)).'m',
         };
 
         $categoryBreakdown = Ticket::query()
@@ -113,23 +115,23 @@ class Dashboard extends BaseDashboard
             ->count();
 
         return [
-            'greeting'           => "{$period}, {$firstName}",
-            'urgentOpen'         => $urgentOpen,
-            'currentTickets'     => $currentTicketsCount,
-            'availableTickets'   => $availableCount,
-            'closedWeekly'       => $closedWeekly,
+            'greeting' => "{$period}, {$firstName}",
+            'urgentOpen' => $urgentOpen,
+            'currentTickets' => $currentTicketsCount,
+            'availableTickets' => $availableCount,
+            'closedWeekly' => $closedWeekly,
             'avgResolutionLabel' => $avgResolutionLabel,
-            'categoryBreakdown'  => $categoryBreakdown,
-            'categoryTotal'      => $categoryTotal,
-            'topWorkstations'    => $topWorkstations,
+            'categoryBreakdown' => $categoryBreakdown,
+            'categoryTotal' => $categoryTotal,
+            'topWorkstations' => $topWorkstations,
             'lowStockPartsCount' => $lowStockPartsCount,
-            'sparePartsUrl'      => SparePartResource::getUrl('index'),
-            'myTickets'          => $myTickets,
-            'onlineTechnicians'  => $onlineTechnicians,
+            'sparePartsUrl' => SparePartResource::getUrl('index'),
+            'myTickets' => $myTickets,
+            'onlineTechnicians' => $onlineTechnicians,
             'urgentUrl' => TicketResource::getUrl('index', [
                 'filters' => [
                     'priority' => ['values' => ['high', 'critical']],
-                    'status'   => ['values' => ['open', 'claimed', 'under_repair']],
+                    'status' => ['values' => ['open', 'claimed', 'under_repair']],
                 ],
             ]),
             'currentUrl' => TicketResource::getUrl('index', [
@@ -139,7 +141,7 @@ class Dashboard extends BaseDashboard
             ]),
             'availableUrl' => TicketResource::getUrl('index', [
                 'filters' => [
-                    'status'    => ['values' => ['open']],
+                    'status' => ['values' => ['open']],
                     'unclaimed' => ['value' => 1],
                 ],
             ]),

@@ -2,39 +2,41 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * FISH Device Model — NFC-Registered Hardware Assets
  *
- * @property string      $id
- * @property string      $nfc_tag_uid
- * @property string      $asset_tag
- * @property string      $device_type   'Desktop' | 'Network Printer' | 'Network Switch' ...
- * @property string      $location
- * @property array       $specifications  Decoded from JSONB (cpu, ram, gpu, os, ports)
- * @property string      $nfc_status    'unwritten' | 'written' | 'locked'
- * @property string      $status        'operational' | 'under_maintenance' | 'decommissioned'
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- *
- * @property-read \Illuminate\Database\Eloquent\Collection<Ticket>         $tickets
+ * @property string $id
+ * @property string $nfc_tag_uid
+ * @property string $asset_tag
+ * @property string $device_type 'Desktop' | 'Network Printer' | 'Network Switch' ...
+ * @property string $location
+ * @property array $specifications Decoded from JSONB (cpu, ram, gpu, os, ports)
+ * @property string $nfc_status 'unwritten' | 'written' | 'locked'
+ * @property string $status 'operational' | 'under_maintenance' | 'decommissioned'
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property-read Collection<Ticket>         $tickets
  * @property-read Ticket|null                                              $activeTicket
- * @property-read \Illuminate\Database\Eloquent\Collection<ChatSession>    $chatSessions
- * @property-read \Illuminate\Database\Eloquent\Collection<ChatMessage>    $chatMessages
- * @property-read \Illuminate\Database\Eloquent\Collection<MaintenanceLog> $maintenanceLogs
+ * @property-read Collection<ChatSession>    $chatSessions
+ * @property-read Collection<ChatMessage>    $chatMessages
+ * @property-read Collection<MaintenanceLog> $maintenanceLogs
  */
 class Device extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -51,9 +53,9 @@ class Device extends Model
     {
         return [
             'specifications' => 'array',
-            'created_at'     => 'datetime',
-            'updated_at'     => 'datetime',
-            'deleted_at'     => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+            'deleted_at' => 'datetime',
         ];
     }
 

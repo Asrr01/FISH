@@ -9,9 +9,12 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class SparePartResource extends Resource
@@ -26,29 +29,30 @@ class SparePartResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $lowCount = static::getModel()::whereColumn('quantity', '<=', 'low_stock_threshold')->count();
+        $lowCount = SparePart::whereColumn('quantity', '<=', 'low_stock_threshold')->count();
 
         return $lowCount > 0 ? (string) $lowCount : null;
     }
 
     public static function getNavigationBadgeColor(): string|array|null
     {
-        $hasOut = static::getModel()::outOfStock()->exists();
+        $hasOut = SparePart::outOfStock()->exists();
 
         return $hasOut ? 'danger' : 'warning';
     }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                \Filament\Forms\Components\TextInput::make('name')
+                TextInput::make('name')
                     ->label('Part Name')
                     ->placeholder('e.g. RAM, SSD, Power Supply')
                     ->required()
                     ->maxLength(100)
                     ->unique(ignoreRecord: true),
 
-                \Filament\Forms\Components\Select::make('category')
+                Select::make('category')
                     ->options([
                         'Cables' => 'Cables',
                         'Peripherals' => 'Peripherals',
@@ -58,16 +62,16 @@ class SparePartResource extends Resource
                         'Network' => 'Network',
                         'Other' => 'Other',
                     ])
-            ->required(),
+                    ->required(),
 
-                \Filament\Forms\Components\TextInput::make('quantity')
+                TextInput::make('quantity')
                     ->label('Quantity in Stock')
                     ->numeric()
                     ->minValue(0)
                     ->default(0)
                     ->required(),
 
-                \Filament\Forms\Components\TextInput::make('low_stock_threshold')
+                TextInput::make('low_stock_threshold')
                     ->label('Low Stock Alert Threshold')
                     ->numeric()
                     ->minValue(0)
@@ -80,21 +84,21 @@ class SparePartResource extends Resource
     {
         return $table
             ->columns([
-                \Filament\Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Spare Part')
                     ->weight('semibold')
                     ->searchable()
                     ->sortable(),
 
-                \Filament\Tables\Columns\TextColumn::make('category')
+                TextColumn::make('category')
                     ->badge()
                     ->sortable(),
 
-                \Filament\Tables\Columns\TextColumn::make('quantity')
+                TextColumn::make('quantity')
                     ->label('In Stock')
                     ->sortable(),
-                
-                \Filament\Tables\Columns\TextColumn::make('stock_status')
+
+                TextColumn::make('stock_status')
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (string $state) => match ($state) {
@@ -113,14 +117,14 @@ class SparePartResource extends Resource
                 //
             ])
             ->recordActions([
-                \Filament\Actions\EditAction::make(),
-                \Filament\Actions\DeleteAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
             ]);
-           // ->toolbarActions([
-                //BulkActionGroup::make([
-                //    DeleteBulkAction::make(),
-              //  ]),
-           // ]);
+        // ->toolbarActions([
+        // BulkActionGroup::make([
+        //    DeleteBulkAction::make(),
+        //  ]),
+        // ]);
     }
 
     public static function getPages(): array

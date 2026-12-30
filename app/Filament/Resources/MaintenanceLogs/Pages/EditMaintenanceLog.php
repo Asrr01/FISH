@@ -61,7 +61,7 @@ class EditMaintenanceLog extends EditRecord
                                 ->warning()
                                 ->persistent()
                                 ->send()
-                                ->sendToDatabase(User::admins()->get());
+                                ->sendToDatabase(User::where('role', 'admin')->get());
                         }
 
                         $this->redirect(MaintenanceLogResource::getUrl('view', ['record' => $log]));

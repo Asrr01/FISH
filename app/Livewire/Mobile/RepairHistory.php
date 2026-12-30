@@ -12,8 +12,11 @@ use Livewire\Component;
 class RepairHistory extends Component
 {
     public Device $device;
+
     public string $dateFilter = 'all'; // 'all' | 'week' | 'month' | 'year'
+
     public string $searchPart = '';
+
     public string $categoryFilter = 'all'; // 'all' | 'hardware' | 'software'
 
     public function mount(string $nfc_uid): void
@@ -37,15 +40,15 @@ class RepairHistory extends Component
         }
 
         if (trim($this->searchPart) !== '') {
-            $term = '%' . trim($this->searchPart) . '%';
+            $term = '%'.trim($this->searchPart).'%';
             $query->where(function ($q) use ($term) {
                 $q->where('parts_replaced', 'ilike', $term)
-                  ->orWhere('action_taken', 'ilike', $term);
+                    ->orWhere('action_taken', 'ilike', $term);
             });
         }
 
         if ($this->categoryFilter !== 'all') {
-            $query->whereHas('partUsage', function ($q) {
+            $query->whereHas('partUsages.sparePart', function ($q) {
                 $q->where('category', $this->categoryFilter);
             });
         }
